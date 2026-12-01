@@ -1,8 +1,9 @@
 @import "tailwindcss";
 @import "@nuxt/ui";
+@import "./liquid-glass.css";
 
 @theme static {
-  --font-sans: Inter, ui-sans-serif, system-ui, sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, Inter, "Segoe UI", system-ui, sans-serif;
   /* Títulos comemorativos (Aniversariantes e artes exportadas). */
   --font-display: "Fraunces", Georgia, "Times New Roman", serif;
   --color-brand-50: #fff7ed;
@@ -15,19 +16,13 @@
   /* Branco sobre laranja 700 mantém leitura AA nos botões do tema claro. */
   --ui-primary: var(--color-orange-700);
   --ui-primary-hover: var(--color-orange-800);
-  --app-header-height: 4rem;
-  --app-mobile-nav-height: 4.5rem;
   --app-sidebar-width: 17rem;
   --app-sidebar-collapsed: 5rem;
-  --app-scrollbar-track: #fff7ed;
-  --app-scrollbar-thumb: #f97316;
-  --app-scrollbar-thumb-hover: #ea580c;
 }
 
 html.dark {
   --ui-primary: var(--color-orange-400);
   --ui-primary-hover: var(--color-orange-300);
-  --app-scrollbar-track: #18181b;
 }
 
 html { scroll-behavior: smooth; }

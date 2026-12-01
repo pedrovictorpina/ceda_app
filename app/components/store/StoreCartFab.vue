@@ -40,7 +40,7 @@ const emit = defineEmits<{ open: [] }>()
 <style scoped>
 /* Acima da barra de navegação móvel; sem ela (tablet), próximo à borda. */
 .store-fab-position {
-  bottom: calc(4.75rem + env(safe-area-inset-bottom));
+  bottom: var(--app-action-bottom);
 }
 
 @media (min-width: 768px) {

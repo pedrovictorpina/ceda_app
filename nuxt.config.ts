@@ -7,9 +7,8 @@ export default defineNuxtConfig({
     head: {
       titleTemplate: '%s · CEDA',
       // O teclado virtual encolhe a página, então gavetas e barras fixas sobem junto.
-      viewport: 'width=device-width, initial-scale=1, interactive-widget=resizes-content',
+      viewport: 'width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content',
       meta: [
-        { name: 'theme-color', content: '#f97316' },
         { name: 'description', content: 'Comunidade, agenda e cuidado em um só lugar.' }
       ]
     }
@@ -51,8 +50,8 @@ export default defineNuxtConfig({
       short_name: 'CEDA',
       lang: 'pt-BR',
       description: 'Comunidade, agenda e cuidado da igreja.',
-      theme_color: '#f97316',
-      background_color: '#09090b',
+      theme_color: '#f7f6f3',
+      background_color: '#f7f6f3',
       display: 'standalone',
       start_url: '/inicio',
       icons: [
@@ -63,7 +62,7 @@ export default defineNuxtConfig({
     },
     workbox: {
       navigateFallback: '/',
-      globPatterns: ['**/*.{js,css,html,ico,jpg,jpeg,png,svg,woff2}']
+      globPatterns: ['**/*.{js,css,html,ico,jpg,jpeg,png,webp,svg,woff2}']
     },
     devOptions: { enabled: false }
   }

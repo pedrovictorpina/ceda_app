@@ -25,7 +25,7 @@ const urgentItems = computed(() => props.items.filter(item => item.tone === 'war
     id="atencao"
     as="section"
     :ui="{ root: 'ring-0', body: 'contents' }"
-    class="scroll-mt-24 rounded-2xl border border-default bg-default shadow-sm"
+    class="scroll-mt-24 rounded-3xl border border-default bg-default shadow-sm"
     aria-labelledby="dashboard-attention-title"
   >
     <header class="flex items-center gap-3 border-b border-default px-4 py-3.5 sm:px-5">

@@ -307,7 +307,7 @@ onUnmounted(() => {
       v-if="canManageInventory && !creatingOrder && !loading"
       icon="i-lucide-plus"
       label="Novo pedido"
-      class="hide-while-typing fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] z-30 min-h-14 rounded-full px-5 shadow-xl md:bottom-6 md:right-8"
+      class="hide-while-typing fixed bottom-(--app-action-bottom) right-[max(1rem,env(safe-area-inset-right))] z-30 min-h-14 rounded-full px-5 shadow-xl md:bottom-6 md:right-8"
       @click="creatingOrder = true"
     />
 
@@ -365,7 +365,7 @@ onUnmounted(() => {
     />
     <section
       v-else-if="canManageInventory && cashFlowAvailable"
-      class="mt-4 rounded-2xl border border-default bg-elevated/30 p-4 sm:mt-6 sm:p-5"
+      class="mt-4 rounded-3xl border border-default bg-default p-4 sm:mt-6 sm:p-5"
     >
       <div class="flex flex-wrap items-start justify-between gap-3">
         <div>

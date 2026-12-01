@@ -41,7 +41,9 @@ async function retrySession() {
   }
 }
 
+const colorMode = useColorMode()
 useHead({
+  meta: [{ name: 'theme-color', content: () => colorMode.value === 'dark' ? '#191918' : '#f7f6f3' }],
   htmlAttrs: { lang: 'pt-BR' },
   link: [
     { rel: 'icon', type: 'image/png', sizes: '192x192', href: '/icons/ceda-192.png' },

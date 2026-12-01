@@ -2,12 +2,12 @@
 defineProps<{ quantity: number, max: number, name: string, size?: 'sm' | 'md' }>()
 const emit = defineEmits<{ change: [quantity: number] }>()
 
-const buttonSize = 'size-11'
+const buttonSize = 'size-12'
 </script>
 
 <template>
   <div
-    class="inline-flex items-center rounded-full bg-primary/10 p-0.5 text-primary ring-1 ring-primary/20"
+    class="glass-stepper inline-flex items-center rounded-full p-0.5 text-primary ring-1 ring-default"
     role="group"
     :aria-label="`Quantidade de ${name}`"
   >

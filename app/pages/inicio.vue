@@ -22,17 +22,18 @@ onMounted(() => {
 
 <template>
   <div>
-    <PageIntro
-      :title="`Olá, ${firstName}`"
-      description="Sua semana com a CEDA: palavra, encontros e caminhos para participar."
-      icon="i-lucide-house"
-    />
+    <h1 class="mb-5 text-3xl font-bold tracking-tight text-highlighted sm:text-4xl">
+      Olá, {{ firstName }}
+    </h1>
     <div class="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
-      <UCard class="border-primary/20">
+      <UCard
+        class="church-feature"
+        :ui="{ body: 'flex h-full min-h-64 flex-col items-start justify-end p-6 sm:p-8' }"
+      >
         <UBadge label="Palavra do Dia" />
         <p
           v-if="editorial.loading.value"
-          class="py-10 text-muted"
+          class="py-10 text-white/90"
           role="status"
         >
           Carregando a mensagem…
@@ -47,17 +48,17 @@ onMounted(() => {
           :actions="[{ label: 'Tentar novamente', onClick: loadMessage }]"
         />
         <div v-else-if="currentMessage">
-          <p class="mt-5 text-sm text-muted">
+          <p class="mt-5 text-sm text-white/90">
             {{ formatEditorialDate(currentMessage.message_date) }} · {{ currentMessage.readTime }}
           </p>
           <h2 class="mt-3 break-words text-3xl font-black">
             {{ currentMessage.title }}
           </h2>
-          <p class="mt-4 line-clamp-5 whitespace-pre-line leading-7 text-muted">
+          <p class="mt-4 line-clamp-5 whitespace-pre-line leading-7 text-white/90">
             {{ currentMessage.excerpt }}
           </p>
           <UButton
-            class="mt-6"
+            class="glass-material glass-photo mt-6"
             :to="`/mensagens/${currentMessage.slug}`"
             variant="soft"
             label="Continuar leitura"
@@ -70,7 +71,7 @@ onMounted(() => {
         >
           <h2 class="font-semibold">
             Ainda não há mensagem publicada
-          </h2><p class="mt-2 text-sm text-muted">
+          </h2><p class="mt-2 text-sm text-white/90">
             As próximas reflexões da equipe aparecerão aqui.
           </p>
         </div>

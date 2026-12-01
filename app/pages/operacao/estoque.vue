@@ -411,7 +411,7 @@ onUnmounted(() => {
       v-if="canManageInventory && !productModalOpen && !editingProduct"
       icon="i-lucide-plus"
       label="Novo produto"
-      class="hide-while-typing fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] z-30 min-h-11 rounded-full px-4 shadow-xl md:bottom-6 md:right-8"
+      class="hide-while-typing fixed bottom-(--app-action-bottom) right-[max(1rem,env(safe-area-inset-right))] z-30 min-h-11 rounded-full px-4 shadow-xl md:bottom-6 md:right-8"
       @click="feedback = ''; productModalOpen = true"
     />
     <UAlert

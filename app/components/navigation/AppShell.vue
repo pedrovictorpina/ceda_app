@@ -113,12 +113,12 @@ watch(() => route.path, (path) => {
 </script>
 
 <template>
-  <div class="min-h-screen bg-default text-default">
+  <div class="app-canvas min-h-screen text-default">
     <ULink
       to="#conteudo-principal"
       class="fixed left-4 top-2 z-50 -translate-y-20 rounded-xl bg-default p-3 font-semibold focus:translate-y-0 focus-visible:outline-2 focus-visible:outline-primary"
     >Pular para o conteúdo</ULink>
-    <header class="fixed inset-x-0 top-0 z-40 flex h-16 items-center border-b border-default bg-default/95 px-4 backdrop-blur md:pl-5">
+    <header class="glass-material app-mast fixed inset-x-0 top-0 z-40 flex items-center gap-1 px-3">
       <div class="flex min-w-0 flex-1 items-center gap-3">
         <UButton
           class="hidden md:inline-flex"
@@ -130,7 +130,7 @@ watch(() => route.path, (path) => {
         />
         <BrandLogo to="/inicio" />
         <UBadge
-          class="hidden shrink-0 min-[400px]:inline-flex"
+          class="hidden shrink-0 sm:inline-flex"
           color="neutral"
           variant="subtle"
         >
@@ -146,6 +146,7 @@ watch(() => route.path, (path) => {
           @update:model-value="changeView($event ? 'administrator' : 'member')"
         />
         <NavigationAppNotificationsButton />
+        <GlassAppearance />
         <UColorModeButton />
         <UButton
           color="neutral"
@@ -160,7 +161,7 @@ watch(() => route.path, (path) => {
     </header>
 
     <aside
-      class="fixed bottom-0 left-0 top-16 z-30 hidden flex-col border-r border-default bg-default pb-3 pl-1 pr-3 pt-3 transition-[width] md:flex"
+      class="app-rail glass-material fixed z-30 hidden flex-col rounded-3xl p-3 transition-[width] md:flex"
       :class="sidebarCollapsed ? 'w-20' : 'w-68'"
     >
       <!-- Itens dependem do papel carregado no navegador: renderizar só no cliente evita hidratação com links trocados. -->
@@ -244,7 +245,7 @@ watch(() => route.path, (path) => {
     <main
       id="conteudo-principal"
       tabindex="-1"
-      class="min-h-screen px-4 pb-24 pt-20 transition-[margin] md:px-8 md:pb-8"
+      class="app-content min-h-screen px-4 transition-[margin] md:px-8"
       :class="sidebarCollapsed ? 'md:ml-20' : 'md:ml-68'"
     >
       <div class="mx-auto max-w-6xl">
@@ -264,7 +265,7 @@ watch(() => route.path, (path) => {
       />
       <template #fallback>
         <div
-          class="safe-bottom fixed inset-x-0 bottom-0 z-40 h-16 border-t border-default bg-default/95 md:hidden"
+          class="glass-material app-dock fixed z-40 h-16 rounded-full md:hidden"
           aria-hidden="true"
         />
       </template>

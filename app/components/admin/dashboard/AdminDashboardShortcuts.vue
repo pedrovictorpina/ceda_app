@@ -22,7 +22,7 @@ defineProps<{ items: DashboardShortcut[] }>()
       >
         <ULink
           :to="item.to"
-          class="focus-ring group flex h-full min-h-22 flex-col items-center justify-center gap-2 rounded-2xl border border-default bg-default px-2 py-3 text-center shadow-sm transition hover:border-primary/40 hover:bg-primary/5"
+          class="focus-ring group flex h-full min-h-22 flex-col items-center justify-center gap-2 rounded-3xl border border-default bg-default px-2 py-3 text-center shadow-sm transition hover:border-primary/40 hover:bg-primary/5"
         >
           <span class="grid size-10 place-items-center rounded-xl bg-primary/10 text-primary transition group-hover:bg-primary group-hover:text-white">
             <UIcon
