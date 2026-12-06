@@ -10,6 +10,6 @@ O controle fica na tela **Caixa e balcão**, durante a preparação ou com o cai
 
 ## Ativação e teste
 
-A opção fica **desativada por padrão**. Em ambiente isolado, aplique a migração `20261206195000_store_quick_entry.sql` e configure `NUXT_PUBLIC_STORE_QUICK_ENTRY_ENABLED=true`. Teste com um usuário de caixa, um membro comum sem permissão e um caixa em preparação. Confira também o saldo e a seleção depois de um erro, de um clique repetido e de dois operadores simultâneos; confira a foto e o ditado em um iPhone antes de habilitar em produção.
+A opção fica **desativada por padrão**. Em ambiente isolado, aplique a migração `20261206200406_store_quick_entry.sql` e configure `NUXT_PUBLIC_STORE_QUICK_ENTRY_ENABLED=true`. Teste com um usuário de caixa, um membro comum sem permissão e um caixa em preparação. Confira também o saldo e a seleção depois de um erro, de um clique repetido e de dois operadores simultâneos; confira a foto e o ditado em um iPhone antes de habilitar em produção.
 
 Esta versão não reconhece o conteúdo de fotos de cardápios, não transcreve arquivos de áudio, não processa vários itens em uma frase e não faz edição ampla de estoque por voz.
