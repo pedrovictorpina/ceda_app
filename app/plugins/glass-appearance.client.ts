@@ -1,5 +1,6 @@
 export default defineNuxtPlugin((nuxtApp) => {
   const { opacity, allowTransparency } = useGlassAppearance()
+  const appearance = useCedaAppearance()
   const root = document.documentElement
   const storageKey = 'ceda.appearance.glass'
   try {
@@ -19,7 +20,7 @@ export default defineNuxtPlugin((nuxtApp) => {
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
   let frame = 0
   function reflect(event: PointerEvent) {
-    if (frame || reducedMotion.matches || !(event.target instanceof Element)) return
+    if (appearance.value !== 'ios27' || frame || reducedMotion.matches || !(event.target instanceof Element)) return
     const surface = event.target.closest<HTMLElement>('.glass-material')
     if (!surface) return
     frame = requestAnimationFrame(() => {

@@ -2,6 +2,7 @@
 import type { NavigationItem } from '~/types/domain'
 
 const props = defineProps<{ items: NavigationItem[], activeTo?: string, menuOpen: boolean }>()
+const appearance = useCedaAppearance()
 const emit = defineEmits<{ openMenu: [] }>()
 const dock = useTemplateRef('dock')
 const activeIndex = computed(() => props.menuOpen ? props.items.length : props.items.findIndex(item => item.to === props.activeTo))
@@ -65,7 +66,15 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
+  <NavigationAppClassicBottomNav
+    v-if="appearance === 'classic'"
+    :items="items"
+    :active-to="activeTo"
+    :menu-open="menuOpen"
+    @open-menu="emit('openMenu')"
+  />
   <nav
+    v-else
     ref="dock"
     aria-label="Navegação móvel"
     class="app-dock glass-material hide-while-typing fixed z-40 grid rounded-full md:hidden"

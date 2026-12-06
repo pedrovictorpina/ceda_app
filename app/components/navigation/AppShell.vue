@@ -4,6 +4,8 @@ import { bottomNavProfile, buildSearchIndex, findActiveItem, isAdministrationPat
 import type { NavigationItem } from '~/types/domain'
 import type { MenuGroup } from './AppMenuSheet.vue'
 
+const appearance = useCedaAppearance()
+
 const route = useRoute()
 const auth = useAuthStore()
 const toast = useToast()
@@ -265,7 +267,8 @@ watch(() => route.path, (path) => {
       />
       <template #fallback>
         <div
-          class="glass-material app-dock fixed z-40 h-16 rounded-full md:hidden"
+          class="fixed z-40 h-16 md:hidden"
+          :class="appearance === 'classic' ? 'safe-bottom inset-x-0 bottom-0 border-t border-default bg-default' : 'glass-material app-dock rounded-full'"
           aria-hidden="true"
         />
       </template>

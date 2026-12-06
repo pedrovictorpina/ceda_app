@@ -49,7 +49,7 @@ const shownTone = computed<TileTone>(() => (props.status === 'error' ? 'warning'
     :ui="{ root: 'ring-0', body: 'contents' }"
     :as="to ? ULink : 'div'"
     :to="to"
-    class="group flex min-h-28 min-w-0 flex-col rounded-3xl border border-default bg-default p-4 shadow-sm transition"
+    class="group flex min-h-28 min-w-0 flex-col apple:rounded-3xl classic:rounded-2xl border border-default bg-default p-4 shadow-sm transition"
     :class="to ? 'focus-ring hover:border-primary/40 hover:bg-primary/5' : ''"
   >
     <div class="flex items-start gap-2 text-sm leading-5 text-muted">

@@ -6,7 +6,7 @@ export default defineAppConfig({
     },
     button: {
       slots: {
-        base: 'glass-action rounded-full font-semibold max-md:min-h-12 max-md:min-w-12 motion-reduce:transition-none'
+        base: 'glass-action apple:rounded-full classic:rounded-xl classic:shadow-sm font-semibold apple:max-md:min-h-12 apple:max-md:min-w-12 classic:max-md:min-h-11 classic:max-md:min-w-11 motion-reduce:transition-none'
       },
       compoundVariants: [{
         square: true,
@@ -19,22 +19,22 @@ export default defineAppConfig({
     },
     card: {
       slots: {
-        root: 'rounded-3xl shadow-[var(--card-shadow)]'
+        root: 'apple:rounded-3xl apple:shadow-[var(--card-shadow)] classic:rounded-2xl classic:shadow-sm'
       }
     },
     input: {
       slots: {
-        base: 'rounded-2xl shadow-xs max-md:min-h-12 max-md:text-base'
+        base: 'apple:rounded-2xl apple:shadow-xs apple:max-md:min-h-12 classic:rounded-xl classic:shadow-sm classic:max-md:min-h-11 max-md:text-base'
       }
     },
     textarea: {
       slots: {
-        base: 'rounded-2xl shadow-xs max-md:text-base'
+        base: 'apple:rounded-2xl apple:shadow-xs apple:max-md:text-base classic:rounded-xl classic:shadow-sm'
       }
     },
     inputDate: {
       slots: {
-        base: 'w-full min-h-12 rounded-2xl shadow-xs',
+        base: 'w-full apple:min-h-12 apple:rounded-2xl apple:shadow-xs classic:min-h-11 classic:rounded-xl classic:shadow-sm',
         trailing: 'pe-0'
       }
     },
@@ -46,13 +46,13 @@ export default defineAppConfig({
     switch: {
       slots: {
         base: 'shadow-inner',
-        thumb: 'shadow-sm'
+        thumb: 'apple:shadow-sm'
       }
     },
     select: {
       slots: {
-        base: 'rounded-2xl shadow-xs max-md:min-h-12 max-md:text-base',
-        content: 'glass-panel rounded-2xl shadow-xl'
+        base: 'apple:rounded-2xl apple:shadow-xs apple:max-md:min-h-12 classic:rounded-xl classic:shadow-sm classic:max-md:min-h-11 max-md:text-base',
+        content: 'glass-panel apple:rounded-2xl classic:rounded-xl classic:ring-primary/10 shadow-xl'
       }
     },
     radioGroup: {
@@ -63,18 +63,18 @@ export default defineAppConfig({
     },
     navigationMenu: {
       slots: {
-        link: 'rounded-full before:rounded-[inherit]',
+        link: 'apple:rounded-full classic:rounded-xl before:rounded-[inherit]',
         linkLabel: 'font-medium'
       }
     },
     tabs: {
       variants: {
-        variant: { pill: { list: 'glass-material rounded-full', trigger: 'min-h-12 rounded-full', indicator: 'rounded-full shadow-sm' } }
+        variant: { pill: { list: 'glass-material rounded-full', trigger: 'apple:min-h-12 rounded-full', indicator: 'rounded-full apple:shadow-sm' } }
       }
     },
     table: {
       slots: {
-        th: 'bg-muted font-semibold',
+        th: 'apple:bg-muted font-semibold',
         td: 'text-sm'
       }
     },
@@ -85,7 +85,7 @@ export default defineAppConfig({
     },
     popover: {
       slots: {
-        content: 'glass-panel rounded-3xl p-3 shadow-xl'
+        content: 'glass-panel apple:rounded-3xl classic:rounded-2xl classic:border classic:border-default classic:bg-default p-3 shadow-xl'
       }
     },
     modal: {
@@ -94,18 +94,18 @@ export default defineAppConfig({
         content: 'glass-panel shadow-2xl',
         header: 'pr-14'
       },
-      variants: { fullscreen: { false: { content: 'rounded-3xl' } } }
+      variants: { fullscreen: { false: { content: 'apple:rounded-3xl classic:rounded-2xl' } } }
     },
     drawer: {
       slots: {
         overlay: 'glass-scrim',
-        content: 'glass-panel rounded-t-3xl',
+        content: 'glass-panel apple:rounded-t-3xl classic:rounded-t-2xl',
         footer: 'safe-bottom'
       }
     },
     alert: {
       slots: {
-        root: 'rounded-[1.25rem]'
+        root: 'apple:rounded-[1.25rem] classic:rounded-2xl'
       }
     },
     calendar: {

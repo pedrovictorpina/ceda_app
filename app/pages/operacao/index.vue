@@ -367,7 +367,7 @@ onUnmounted(() => {
     />
     <section
       v-else-if="canManageInventory && cashFlowAvailable"
-      class="mt-4 rounded-3xl border border-default bg-default p-4 sm:mt-6 sm:p-5"
+      class="mt-4 apple:rounded-3xl classic:rounded-2xl border border-default apple:bg-default classic:bg-elevated/30 p-4 sm:mt-6 sm:p-5"
     >
       <div class="flex flex-wrap items-start justify-between gap-3">
         <div>

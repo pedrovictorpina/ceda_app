@@ -1,6 +1,10 @@
 @import "tailwindcss";
 @import "@nuxt/ui";
 @import "./liquid-glass.css";
+@import "./classic-appearance.css";
+
+@custom-variant classic (&:where(html[data-ceda-appearance="classic"] *));
+@custom-variant apple (&:where(html:not([data-ceda-appearance="classic"]) *));
 
 @theme static {
   --font-sans: -apple-system, BlinkMacSystemFont, Inter, "Segoe UI", system-ui, sans-serif;

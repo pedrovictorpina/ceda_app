@@ -7,6 +7,8 @@ const { events, loading, errorMessage, load } = useChurchAgenda(true)
 const nextService = computed(() => events.value[0])
 onMounted(() => load())
 
+const appearance = useCedaAppearance()
+
 const highlights = [
   { title: 'Palavra para o dia', text: 'Conteúdo pastoral para ler com calma e compartilhar.', icon: 'i-lucide-book-open-text' },
   { title: 'Agenda em um só lugar', text: 'Cultos, encontros e atividades sempre ao alcance.', icon: 'i-lucide-calendar-days' },
@@ -16,19 +18,23 @@ const highlights = [
 
 <template>
   <div>
-    <section class="mx-auto max-w-6xl px-4 pt-5">
-      <div class="grid items-stretch gap-5 lg:grid-cols-[1.4fr_1fr]">
-        <div class="church-feature flex min-h-80 flex-col items-start justify-end gap-1 rounded-4xl p-6 sm:min-h-96 sm:p-10">
+    <section :class="appearance === 'classic' ? 'relative overflow-hidden border-b border-default' : 'mx-auto max-w-6xl px-4 pt-5'">
+      <div
+        v-if="appearance === 'classic'"
+        class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_80%_20%,color-mix(in_srgb,var(--ui-primary)_18%,transparent),transparent_45%)]"
+      />
+      <div :class="appearance === 'classic' ? 'relative mx-auto grid min-h-[calc(82vh-4rem)] max-w-6xl items-center gap-12 px-4 py-16 lg:grid-cols-[1.1fr_0.9fr]' : 'grid items-stretch gap-5 lg:grid-cols-[1.4fr_1fr]'">
+        <div :class="appearance === 'classic' ? 'max-w-2xl' : 'church-feature flex min-h-80 flex-col items-start justify-end gap-1 rounded-4xl p-6 sm:min-h-96 sm:p-10'">
           <UBadge
             color="primary"
             variant="subtle"
-            class="bg-black/60 text-white ring-white/30"
+            :class="appearance === 'ios27' && 'bg-black/60 text-white ring-white/30'"
             label="Bem-vindo à CEDA"
           />
           <h1 class="mt-5 text-4xl font-black tracking-tight sm:text-6xl">
             Comunidade que caminha junta.
           </h1>
-          <p class="mt-4 max-w-xl text-base text-white/95">
+          <p :class="appearance === 'classic' ? 'mt-5 max-w-xl text-lg text-muted' : 'mt-4 max-w-xl text-base text-white/95'">
             Mensagens, grupos, eventos e cuidado em um ambiente simples para membros e equipes.
           </p>
           <div class="mt-8 flex flex-wrap gap-3">
@@ -41,14 +47,18 @@ const highlights = [
               to="/horarios-de-culto"
               size="xl"
               color="neutral"
-              class="glass-material glass-photo"
-              variant="ghost"
+              :class="appearance === 'ios27' && 'glass-material glass-photo'"
+              :variant="appearance === 'classic' ? 'outline' : 'ghost'"
               label="Planejar uma visita"
             />
           </div>
         </div>
         <div class="relative">
-          <UCard class="h-full">
+          <div
+            v-if="appearance === 'classic'"
+            class="absolute -inset-4 rounded-[2rem] bg-primary/10 blur-2xl"
+          />
+          <UCard :class="appearance === 'classic' ? 'relative border-primary/20 bg-default/90 shadow-2xl shadow-primary/10' : 'h-full'">
             <div class="p-2 sm:p-4">
               <UBadge label="Próximo culto publicado" />
               <div class="mt-8 flex">

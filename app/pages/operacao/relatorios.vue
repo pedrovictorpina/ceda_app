@@ -460,7 +460,7 @@ watch(selectedCashDayId, () => {
           variant="subtle"
           :description="feedback"
         />
-        <section class="rounded-3xl border border-default bg-default p-4 shadow-sm sm:p-5">
+        <section class="apple:rounded-3xl classic:rounded-2xl border border-default apple:bg-default classic:bg-elevated/30 p-4 shadow-sm sm:p-5">
           <div class="flex flex-col justify-between gap-4 xl:flex-row xl:items-end">
             <div>
               <h2 class="text-lg font-bold">
