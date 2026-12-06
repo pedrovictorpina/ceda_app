@@ -63,6 +63,8 @@ const creatingOrder = ref(false)
 const counterOrderBusy = ref(false)
 const editingOrder = ref<StoreOrder | null>(null)
 const editingOrderBusy = ref(false)
+const quickEntryBusy = ref(false)
+const quickEntryEnabled = useRuntimeConfig().public.storeQuickEntryEnabled === 'true'
 
 const canManageInventory = computed(() => canOperateStore(auth.profile))
 const canConfirmOrders = canManageInventory
@@ -89,7 +91,7 @@ const paymentOptions = [
   { label: 'Cartão de débito', value: 'debit_card' },
   { label: 'Cartão de crédito', value: 'credit_card' }
 ]
-const canStartCashDay = computed(() => selectionAvailable.value && !syncingProducts.value && availableProducts.value.some(product => cashDayProductIds.value.includes(product.id))
+const canStartCashDay = computed(() => selectionAvailable.value && !syncingProducts.value && !quickEntryBusy.value && availableProducts.value.some(product => cashDayProductIds.value.includes(product.id))
   && (closingMode.value === 'manual' || /^([01]\d|2[0-3]):[0-5]\d$/.test(autoCloseTime.value)))
 const todayParts = new Intl.DateTimeFormat('en-US', {
   timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit'
@@ -212,7 +214,7 @@ function toggleAllCashDayProducts() {
 
 async function addOpenCashDayProduct(productId: string) {
   const { $supabase } = useNuxtApp()
-  if (!$supabase || !cashDay.value || cashDay.value.status !== 'open' || saving.value) return
+  if (!$supabase || !cashDay.value || cashDay.value.status !== 'open' || saving.value || quickEntryBusy.value) return
   saving.value = true
   const { error } = await $supabase.from('store_cash_day_products').insert({ cash_day_id: cashDay.value.id, product_id: productId })
   if (error) feedback.value = 'Não foi possível adicionar o produto ao caixa.'
@@ -237,7 +239,7 @@ async function startCashDay() {
 
 async function closeCashDay() {
   const { $supabase } = useNuxtApp()
-  if (!$supabase || !cashDay.value) return
+  if (!$supabase || !cashDay.value || quickEntryBusy.value) return
   saving.value = true
   const { error } = await $supabase.rpc('close_store_cash_day', { p_day_id: cashDay.value.id })
   saving.value = false
@@ -276,7 +278,7 @@ function counterOrderCreated() {
 onMounted(() => {
   void loadOperation()
   refreshTimer = setInterval(() => {
-    if (document.visibilityState === 'visible' && !saving.value && !loading.value) void loadOperation(true)
+    if (document.visibilityState === 'visible' && !saving.value && !loading.value && !quickEntryBusy.value) void loadOperation(true)
   }, 8000)
 })
 onUnmounted(() => {
@@ -385,6 +387,18 @@ onUnmounted(() => {
           :label="cashDay?.status === 'open' ? 'Aberto' : cashDay?.status === 'preparing' ? 'Em preparação' : 'Fechado'"
         />
       </div>
+      <StoreQuickEntry
+        v-if="quickEntryEnabled && cashDay?.status === 'open' && isTodayCashDay"
+        :key="cashDay.id"
+        class="mt-4"
+        :day-id="cashDay.id"
+        :products="products"
+        :selected="cashDayProductIds"
+        :preparing="false"
+        :disabled="saving || !selectionAvailable"
+        @busy="quickEntryBusy = $event"
+        @saved="loadOperation(true)"
+      />
       <div
         v-if="!cashDay || (!isTodayCashDay && cashDay.status !== 'open')"
         class="mt-3 flex justify-end sm:mt-5"
@@ -442,7 +456,7 @@ onUnmounted(() => {
             variant="outline"
             icon="i-lucide-circle-plus"
             class="min-h-12 justify-start"
-            :disabled="saving || product.stock_available <= 0"
+            :disabled="saving || quickEntryBusy || product.stock_available <= 0"
             @click="addOpenCashDayProduct(product.id)"
           >
             <span class="min-w-0 text-left"><strong class="block truncate">{{ product.name }}</strong><small class="block">{{ product.stock_available }} disponíveis</small></span>
@@ -460,8 +474,8 @@ onUnmounted(() => {
         v-model:open="preparingCashOpen"
         title="Preparar caixa do dia"
         description="Escolha os produtos e a forma de encerramento antes de iniciar as vendas."
-        :dismissible="!saving && !syncingProducts"
-        :close="!saving && !syncingProducts"
+        :dismissible="!saving && !syncingProducts && !quickEntryBusy"
+        :close="!saving && !syncingProducts && !quickEntryBusy"
         :ui="{ content: 'left-0 top-0 h-dvh max-h-dvh w-screen max-w-none translate-x-0 translate-y-0 rounded-none', header: 'pr-14 pt-[max(1rem,env(safe-area-inset-top))]', close: 'top-[max(1rem,env(safe-area-inset-top))]', body: 'overflow-y-auto pb-[max(1rem,env(safe-area-inset-bottom))]' }"
       >
         <template #body>
@@ -471,6 +485,17 @@ onUnmounted(() => {
               color="neutral"
               variant="subtle"
               :description="feedback"
+            />
+            <StoreQuickEntry
+              v-if="quickEntryEnabled && isTodayCashDay"
+              :key="cashDay.id"
+              :day-id="cashDay.id"
+              :products="products"
+              :selected="cashDayProductIds"
+              :preparing="true"
+              :disabled="saving || syncingProducts || !selectionAvailable"
+              @busy="quickEntryBusy = $event"
+              @saved="loadOperation(true)"
             />
             <UAlert
               color="info"
@@ -496,7 +521,7 @@ onUnmounted(() => {
                 color="neutral"
                 variant="outline"
                 class="min-h-11"
-                :disabled="saving || !selectionAvailable || !availableProducts.length"
+                :disabled="saving || quickEntryBusy || !selectionAvailable || !availableProducts.length"
                 @click="toggleAllCashDayProducts"
               />
             </div>
@@ -509,7 +534,7 @@ onUnmounted(() => {
                 type="button"
                 class="focus-ring flex min-h-12 min-w-0 items-center justify-between gap-2 rounded-xl border p-2 text-left sm:gap-3 sm:p-3"
                 :class="cashDayProductIds.includes(product.id) ? 'border-primary bg-primary/10 text-primary' : 'border-default'"
-                :disabled="saving || !selectionAvailable || (product.stock_available <= 0 && !cashDayProductIds.includes(product.id))"
+                :disabled="saving || quickEntryBusy || !selectionAvailable || (product.stock_available <= 0 && !cashDayProductIds.includes(product.id))"
                 :aria-pressed="cashDayProductIds.includes(product.id)"
                 @click="toggleCashDayProduct(product.id)"
               >

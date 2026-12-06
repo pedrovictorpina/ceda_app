@@ -21,6 +21,7 @@ export default defineNuxtConfig({
     // a server-side adapter and its provider credentials are configured.
     pushProvider: process.env.PUSH_PROVIDER || 'unconfigured',
     public: {
+      storeQuickEntryEnabled: process.env.NUXT_PUBLIC_STORE_QUICK_ENTRY_ENABLED || 'false',
       supabaseUrl: process.env.NUXT_PUBLIC_SUPABASE_URL || '',
       supabasePublishableKey: process.env.NUXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || '',
       galleryUrl: process.env.NUXT_PUBLIC_GALLERY_URL || '',
