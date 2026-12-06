@@ -64,7 +64,8 @@ const counterOrderBusy = ref(false)
 const editingOrder = ref<StoreOrder | null>(null)
 const editingOrderBusy = ref(false)
 const quickEntryBusy = ref(false)
-const quickEntryEnabled = useRuntimeConfig().public.storeQuickEntryEnabled === 'true'
+const quickEntryOpen = ref(false)
+const quickEntryEnabled = String(useRuntimeConfig().public.storeQuickEntryEnabled) === 'true'
 
 const canManageInventory = computed(() => canOperateStore(auth.profile))
 const canConfirmOrders = canManageInventory
@@ -99,6 +100,11 @@ const todayParts = new Intl.DateTimeFormat('en-US', {
 const todayPart = (type: string) => todayParts.find(part => part.type === type)?.value || ''
 const todayInSaoPaulo = `${todayPart('year')}-${todayPart('month')}-${todayPart('day')}`
 const isTodayCashDay = computed(() => cashDay.value?.business_date === todayInSaoPaulo)
+const assistantCanEdit = computed(() => cashDay.value?.status === 'open'
+  || (cashDay.value?.status === 'preparing' && isTodayCashDay.value))
+const assistantStatus = computed(() => cashDay.value?.status === 'open'
+  ? 'O caixa está aberto.'
+  : assistantCanEdit.value ? 'O caixa está em preparação.' : 'O caixa está fechado.')
 let refreshTimer: ReturnType<typeof setInterval> | undefined
 let selectionVersion = 0
 
@@ -152,7 +158,7 @@ async function loadOperation(silent = false) {
   loading.value = false
 }
 
-async function prepareCashDay() {
+async function prepareCashDay(withinAssistant = false) {
   const { $supabase } = useNuxtApp()
   if (!$supabase) return
   saving.value = true
@@ -161,7 +167,7 @@ async function prepareCashDay() {
   feedback.value = error ? 'Não foi possível preparar o caixa de hoje.' : 'Dia preparado. Selecione os produtos antes de iniciar as vendas.'
   if (!error) {
     await loadOperation()
-    preparingCashOpen.value = cashDay.value?.status === 'preparing'
+    if (!withinAssistant) preparingCashOpen.value = cashDay.value?.status === 'preparing'
   }
 }
 
@@ -287,7 +293,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="pb-16">
+  <div :class="quickEntryEnabled && cashFlowAvailable ? 'pb-28' : 'pb-16'">
     <BrandLoadingStatus
       v-if="saving"
       label="Atualizando operação…"
@@ -305,13 +311,97 @@ onUnmounted(() => {
       :description="feedback"
     />
 
-    <UButton
+    <div
       v-if="canManageInventory && !creatingOrder && !loading"
-      icon="i-lucide-plus"
-      label="Novo pedido"
-      class="hide-while-typing fixed bottom-(--app-action-bottom) right-[max(1rem,env(safe-area-inset-right))] z-30 min-h-14 rounded-full px-5 shadow-xl md:bottom-6 md:right-8"
-      @click="creatingOrder = true"
-    />
+      class="hide-while-typing fixed bottom-(--app-action-bottom) right-[max(1rem,env(safe-area-inset-right))] z-30 flex flex-col items-end gap-2 md:bottom-6 md:right-8"
+    >
+      <UButton
+        v-if="quickEntryEnabled && cashFlowAvailable"
+        icon="i-lucide-mic"
+        label="Balcão Rápido"
+        color="neutral"
+        variant="solid"
+        class="min-h-11 rounded-full px-4 shadow-xl"
+        @click="quickEntryOpen = true"
+      />
+      <UButton
+        icon="i-lucide-plus"
+        label="Novo pedido"
+        class="min-h-14 rounded-full px-5 shadow-xl"
+        @click="creatingOrder = true"
+      />
+    </div>
+
+    <UModal
+      v-if="quickEntryEnabled && canManageInventory && cashFlowAvailable"
+      v-model:open="quickEntryOpen"
+      title="Balcão Rápido"
+      :description="assistantStatus"
+      :dismissible="!quickEntryBusy && !saving"
+      :close="!quickEntryBusy && !saving"
+    >
+      <template #body>
+        <div class="grid gap-4">
+          <UAlert
+            v-if="feedback"
+            color="neutral"
+            variant="subtle"
+            :description="feedback"
+          />
+          <template v-if="quickEntryOpen && cashDay && assistantCanEdit">
+            <StoreQuickEntry
+              :key="cashDay.id"
+              :day-id="cashDay.id"
+              :products="products"
+              :selected="cashDayProductIds"
+              :preparing="cashDay.status === 'preparing'"
+              :disabled="saving || syncingProducts || !selectionAvailable"
+              @busy="quickEntryBusy = $event"
+              @saved="loadOperation(true)"
+            />
+            <div class="flex flex-wrap gap-2">
+              <UButton
+                v-if="cashDay.status === 'preparing'"
+                label="Iniciar vendas"
+                icon="i-lucide-play"
+                :disabled="!canStartCashDay"
+                :loading="saving"
+                @click="startCashDay"
+              />
+              <UButton
+                v-if="cashDay.status === 'preparing'"
+                label="Opções de abertura"
+                icon="i-lucide-settings-2"
+                variant="outline"
+                :disabled="saving || quickEntryBusy"
+                @click="quickEntryOpen = false; preparingCashOpen = true"
+              />
+              <UButton
+                v-else
+                label="Encerrar caixa"
+                icon="i-lucide-square"
+                variant="outline"
+                color="neutral"
+                :disabled="saving || quickEntryBusy"
+                @click="quickEntryOpen = false; closeError = ''; confirmingClose = true"
+              />
+            </div>
+          </template>
+          <template v-else>
+            <p class="text-sm text-muted">
+              Quer preparar um caixa ou adicionar produtos? Prepare o caixa primeiro. Isso não inicia as vendas.
+            </p>
+            <UButton
+              label="Preparar caixa"
+              icon="i-lucide-calendar-plus"
+              class="min-h-11 justify-center"
+              :loading="saving"
+              @click="prepareCashDay(true)"
+            />
+          </template>
+        </div>
+      </template>
+    </UModal>
 
     <UModal
       v-model:open="creatingOrder"
@@ -387,18 +477,6 @@ onUnmounted(() => {
           :label="cashDay?.status === 'open' ? 'Aberto' : cashDay?.status === 'preparing' ? 'Em preparação' : 'Fechado'"
         />
       </div>
-      <StoreQuickEntry
-        v-if="quickEntryEnabled && cashDay?.status === 'open' && isTodayCashDay"
-        :key="cashDay.id"
-        class="mt-4"
-        :day-id="cashDay.id"
-        :products="products"
-        :selected="cashDayProductIds"
-        :preparing="false"
-        :disabled="saving || !selectionAvailable"
-        @busy="quickEntryBusy = $event"
-        @saved="loadOperation(true)"
-      />
       <div
         v-if="!cashDay || (!isTodayCashDay && cashDay.status !== 'open')"
         class="mt-3 flex justify-end sm:mt-5"
@@ -408,7 +486,7 @@ onUnmounted(() => {
           icon="i-lucide-calendar-plus"
           size="sm"
           :loading="saving"
-          @click="prepareCashDay"
+          @click="prepareCashDay()"
         />
       </div>
       <div
@@ -435,6 +513,7 @@ onUnmounted(() => {
           icon="i-lucide-square"
           color="neutral"
           variant="outline"
+          :disabled="quickEntryBusy"
           @click="closeError = ''; confirmingClose = true"
         />
       </div>
@@ -626,7 +705,7 @@ onUnmounted(() => {
           label="Preparar nova operação"
           icon="i-lucide-calendar-plus"
           :loading="saving"
-          @click="prepareCashDay"
+          @click="prepareCashDay()"
         />
       </div>
     </section>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { StoreProduct } from '~/utils/storeCart'
-import { parseStoreQuickEntry, quickEntryNameKey, quickEntryUnitCents } from '~/utils/storeQuickEntry'
+import { parseStoreQuickEntry, parseStoreQuickRemoval, quickEntryNameKey, quickEntryUnitCents } from '~/utils/storeQuickEntry'
 import type { QuickEntry } from '~/utils/storeQuickEntry'
 
 const props = defineProps<{
@@ -23,6 +23,11 @@ const attemptedPhotoPath = ref<string>()
 const busy = ref(false)
 const message = ref('')
 const removeConfirm = ref(false)
+const removalId = ref<string>()
+const removalProducts = computed(() => props.products
+  .filter(item => props.selected.includes(item.id))
+  .map(item => ({ label: item.name, value: item.id })))
+const removalProduct = computed(() => props.products.find(item => item.id === removalId.value && props.selected.includes(item.id)))
 const money = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
 const matches = computed(() => draft.value ? props.products.filter(product => quickEntryNameKey(product.name) === quickEntryNameKey(draft.value!.name)) : [])
 const product = computed(() => matches.value.length === 1 ? matches.value[0] : undefined)
@@ -45,6 +50,14 @@ function clearDraft() {
 function review() {
   clearDraft()
   message.value = ''
+  removalId.value = undefined
+  const removalName = parseStoreQuickRemoval(phrase.value)
+  if (removalName) {
+    const matches = removalProducts.value.filter(item => quickEntryNameKey(item.label) === removalName)
+    if (matches.length === 1) removalId.value = matches[0]?.value
+    else message.value = 'Não encontrei um único produto com esse nome na seleção. Escolha o item na lista.'
+    return
+  }
   draft.value = parseStoreQuickEntry(phrase.value)
   if (!draft.value) {
     message.value = 'Diga a quantidade, o produto e o preço. Ex.: dez pães grandes a dez reais cada.'
@@ -53,19 +66,15 @@ function review() {
   requestId.value = crypto.randomUUID()
 }
 
-async function save(mode: 'add' | 'remove') {
+async function addProduct() {
   const entry = draft.value
   const existing = product.value
-  if (!$supabase || !entry || busy.value || props.disabled || (mode === 'remove' ? !existing || !chosen.value || !props.preparing : !canSave.value || chosen.value)) return
+  if (!$supabase || !entry || busy.value || props.disabled || !canSave.value || chosen.value) return
   busy.value = true
   emit('busy', true)
   message.value = ''
   try {
-    if (mode === 'remove' && existing) {
-      const { data, error } = await $supabase.from('store_cash_day_products').delete()
-        .eq('cash_day_id', props.dayId).eq('product_id', existing.id).select('product_id')
-      if (error || data?.length !== 1) throw error ?? new Error('Produto não removido')
-    } else if (existing) {
+    if (existing) {
       const { error } = await $supabase.from('store_cash_day_products').insert({ cash_day_id: props.dayId, product_id: existing.id })
       if (error && error.code !== '23505') throw error
     } else {
@@ -97,10 +106,44 @@ async function save(mode: 'add' | 'remove') {
     }
     phrase.value = ''
     clearDraft()
-    message.value = mode === 'remove' ? 'Produto retirado da seleção. O cadastro e o estoque foram mantidos.' : 'Produto adicionado à seleção do caixa.'
+    message.value = 'Produto adicionado à seleção do caixa.'
     emit('saved')
   } catch {
     message.value = 'Não consegui confirmar a alteração. Confira a seleção do caixa antes de tentar novamente.'
+  } finally {
+    busy.value = false
+    emit('busy', false)
+  }
+}
+
+async function removeProduct(id: string) {
+  if (!$supabase || busy.value || props.disabled || !props.selected.includes(id)) return
+  busy.value = true
+  emit('busy', true)
+  message.value = ''
+  try {
+    if (props.preparing) {
+      const { data, error } = await $supabase.from('store_cash_day_products').delete()
+        .eq('cash_day_id', props.dayId).eq('product_id', id).select('product_id')
+      if (error || data?.length !== 1) throw error ?? new Error('Produto não removido')
+    } else {
+      const { data, error } = await $supabase.rpc('remove_open_store_cash_product', {
+        p_day_id: props.dayId,
+        p_product_id: id
+      })
+      if (error?.code === '23514') {
+        message.value = 'Há pedido em andamento com este item. Finalize o atendimento antes de retirá-lo.'
+        return
+      }
+      if (error || data !== true) throw error ?? new Error('Produto não removido')
+    }
+    removeConfirm.value = false
+    removalId.value = undefined
+    message.value = 'Produto retirado deste caixa. O estoque, o cadastro e o histórico foram mantidos.'
+    clearDraft()
+    emit('saved')
+  } catch {
+    message.value = 'Não consegui confirmar a retirada. Confira a seleção antes de tentar novamente.'
   } finally {
     busy.value = false
     emit('busy', false)
@@ -231,7 +274,7 @@ async function save(mode: 'add' | 'remove') {
         class="min-h-11 justify-center"
         :loading="busy"
         :disabled="disabled"
-        @click="save('add')"
+        @click="addProduct"
       />
       <p
         v-if="chosen && !removeConfirm"
@@ -240,14 +283,40 @@ async function save(mode: 'add' | 'remove') {
         Já está na seleção de hoje.
       </p>
       <UButton
-        v-if="chosen && preparing"
+        v-if="chosen && product"
         :label="removeConfirm ? 'Confirmar retirada da seleção' : 'Retirar da seleção'"
         color="neutral"
         variant="outline"
         class="min-h-11 justify-center"
         :disabled="disabled"
         :loading="busy"
-        @click="removeConfirm ? save('remove') : removeConfirm = true"
+        @click="removeConfirm ? removeProduct(product.id) : removeConfirm = true"
+      />
+    </div>
+    <div
+      v-if="removalProducts.length"
+      class="grid gap-2 border-t border-default pt-3"
+    >
+      <p class="font-semibold">
+        Retirar produto da venda
+      </p>
+      <USelect
+        v-model="removalId"
+        :items="removalProducts"
+        aria-label="Produto para retirar do caixa"
+        placeholder="Escolha um produto"
+        class="min-h-11"
+        :disabled="busy || disabled"
+      />
+      <UButton
+        v-if="removalProduct"
+        :label="`Confirmar retirada de ${removalProduct.name}`"
+        color="neutral"
+        variant="outline"
+        class="min-h-11 justify-center"
+        :disabled="disabled"
+        :loading="busy"
+        @click="removeProduct(removalProduct.id)"
       />
     </div>
     <p

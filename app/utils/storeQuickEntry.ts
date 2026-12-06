@@ -56,3 +56,9 @@ export function quickEntryUnitCents(entry: QuickEntry, basis = entry.basis) {
   if (basis === 'unit') return entry.cents
   return entry.cents % entry.quantity === 0 ? entry.cents / entry.quantity : null
 }
+
+export function parseStoreQuickRemoval(text: string) {
+  const command = text.trim().replace(/[.!?]+$/u, '')
+  const match = /^(?:tira|tire|retira|retire|remove|remova)\s+(?:(?:o|a|os|as)\s+)?(.+?)(?:\s+(?:do caixa|da venda|de hoje))?$/iu.exec(command)
+  return match?.[1] ? quickEntryNameKey(match[1]) : null
+}

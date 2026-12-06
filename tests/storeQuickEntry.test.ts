@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseStoreQuickEntry, quickEntryNameKey, quickEntryUnitCents } from '../app/utils/storeQuickEntry'
+import { parseStoreQuickEntry, parseStoreQuickRemoval, quickEntryNameKey, quickEntryUnitCents } from '../app/utils/storeQuickEntry'
 
 describe('Balcão rápido', () => {
   it('understands the approved bread example', () => {
@@ -26,5 +26,11 @@ describe('Balcão rápido', () => {
       expect(parseStoreQuickEntry(phrase)).toBeNull()
     }
     expect(quickEntryNameKey('  PÃO   Grande  ')).toBe('pao grande')
+  })
+
+  it('recognizes removal from this cash session without turning it into an addition', () => {
+    expect(parseStoreQuickRemoval('Tira o pão caseiro do caixa.')).toBe('pao caseiro')
+    expect(parseStoreQuickRemoval('Retire o enroladinho de hoje')).toBe('enroladinho')
+    expect(parseStoreQuickRemoval('Dois cafés a dez reais cada')).toBeNull()
   })
 })
