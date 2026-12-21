@@ -404,6 +404,9 @@ onMounted(async () => {
         v-if="profileLoading"
         label="Carregando seu perfil…"
       />
+      <ClientOnly>
+        <AppInstallProfile />
+      </ClientOnly>
       <UCard class="max-w-2xl">
         <div class="flex flex-col gap-5 sm:flex-row sm:items-center">
           <div class="grid size-24 shrink-0 place-items-center overflow-hidden rounded-full bg-primary/10 text-xl font-semibold text-primary">

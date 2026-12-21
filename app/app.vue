@@ -82,6 +82,7 @@ useHead({
     </div>
     <ClientOnly>
       <AppUpdateNotice />
+      <AppInstallPrompt />
     </ClientOnly>
   </UApp>
 </template>
