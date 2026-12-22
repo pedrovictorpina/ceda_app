@@ -69,12 +69,17 @@ onMounted(() => {
           </p>
           <UButton
             class="mt-6"
+            data-glass-appearance="dark"
             :class="appearance === 'ios27' && 'glass-material glass-photo'"
             :to="`/mensagens/${currentMessage.slug}`"
             variant="soft"
             label="Continuar leitura"
             trailing-icon="i-lucide-arrow-right"
-          />
+          >
+            <template #leading>
+              <GlassLens />
+            </template>
+          </UButton>
         </div>
         <div
           v-else

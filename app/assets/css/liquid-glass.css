@@ -34,18 +34,18 @@ html.dark {
 }
 .glass-sample { background-position: 55% 42%; }
 .glass-material, .glass-panel {
-  --glass-lens: brightness(1);
-  /* O filtro é resolvido na superfície para usar a lente local, não a do ancestral. */
-  --surface-optics: var(--glass-lens) saturate(1.4) blur(calc(3px + 12px * var(--glass-opacity)));
+  --surface-optics: saturate(1.4) blur(calc(3px + 12px * var(--glass-opacity)));
   background-color: rgb(var(--glass-rgb));
   box-shadow: inset 0 1px 1px var(--glass-edge), inset 1px 0 1px var(--glass-edge),
     inset 0 -1px 2px rgb(106 94 75 / .18), 0 3px 14px rgb(48 38 27 / .12);
 }
 .glass-material {
-  background-image: radial-gradient(85px 38px at var(--glint-x, 18%) var(--glint-y, 0%), rgb(255 255 255 / .16), transparent);
+  --glass-glint: radial-gradient(85px 38px at var(--glint-x, 18%) var(--glint-y, 0%), rgb(255 255 255 / .16), transparent);
+  background-image: var(--glass-glint);
 }
 .glass-panel { --glass-base: calc(.9 + .1 * var(--glass-opacity)); }
 .glass-photo {
+  position: relative;
   --glass-rgb: 42 28 18;
   --glass-edge: rgb(255 255 255 / .7);
   --glass-base: calc(.23 + .77 * var(--glass-opacity));
@@ -63,6 +63,22 @@ html.dark {
     backdrop-filter: blur(3px);
   }
 }
+.glass { position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; }
+.glass-material:has(> .lg-ready) {
+  isolation: isolate;
+  background: none;
+  box-shadow: 0 3px 14px rgb(48 38 27 / .12);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.glass-material > .glass.lg-ready > .lg-layers > .lg-fill {
+  background: var(--glass-glint), rgb(var(--glass-rgb) / var(--glass-opacity));
+}
+.glass-material > .glass[data-lg-mode="fallback"] > .lg-layers > .lg-fill {
+  background: var(--glass-glint), rgb(var(--glass-rgb) / var(--glass-base));
+}
+.app-mast .glass-material { background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.app-mast .glass-material > .glass { display: none; }
 .glass-action { transition: scale .18s ease, background-color .18s ease, color .18s ease; }
 .glass-action:not(:disabled):active { scale: .97; }
 .glass-stepper { background: var(--ui-bg-muted); }

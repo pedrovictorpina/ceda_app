@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "@nuxt/ui";
+@import "../liquid-glass/liquid-glass.css";
 @import "./liquid-glass.css";
 @import "./classic-appearance.css";
 

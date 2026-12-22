@@ -3,7 +3,7 @@ import withNuxt from './.nuxt/eslint.config.mjs'
 
 export default withNuxt(
   // Projeto nativo gerado pelo Capacitor (build do Gradle e web copiado).
-  { ignores: ['android/**', 'ios/**', 'releases/**'] },
+  { ignores: ['android/**', 'ios/**', 'releases/**', 'app/assets/liquid-glass/**'] },
   {
     files: ['app/**/*.vue'],
     rules: {

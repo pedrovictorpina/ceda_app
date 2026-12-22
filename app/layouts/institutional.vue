@@ -28,7 +28,11 @@ const publicLinks = [
             :items="publicLinks"
             aria-label="Navegação institucional"
             :ui="{ link: 'min-h-11 whitespace-nowrap' }"
-          />
+          >
+            <template #list-leading>
+              <GlassLens />
+            </template>
+          </UNavigationMenu>
         </div>
         <div class="ml-auto flex items-center gap-2">
           <GlassAppearance />

@@ -24,7 +24,7 @@ const options = [
         name="i-lucide-sliders-horizontal"
         class="size-5"
       />
-      <GlassLens v-if="appearance === 'ios27'" />
+      <GlassLens />
     </UButton>
     <template #content>
       <h2 class="mb-3 text-lg font-semibold tracking-tight">
@@ -44,7 +44,10 @@ const options = [
       </div>
       <template v-else>
         <div class="glass-sample mb-4 flex min-h-20 items-center justify-center rounded-2xl">
-          <span class="glass-material glass-photo relative rounded-full px-4 py-2 text-sm font-semibold">
+          <span
+            data-glass-appearance="dark"
+            class="glass-material glass-photo relative rounded-full px-4 py-2 text-sm font-semibold"
+          >
             Liquid Glass
             <GlassLens />
           </span>
