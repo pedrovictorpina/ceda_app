@@ -10,6 +10,9 @@ html[data-ceda-theme="essencial"] {
   --ui-bg-elevated: var(--color-stone-100);
   --ui-border: var(--color-stone-200);
   --ui-border-accented: var(--color-stone-400);
+  --ui-success: var(--color-green-800);
+  --ui-warning: var(--color-yellow-800);
+  --ui-error: var(--color-red-700);
   --app-raised: #fff;
   --app-pop-shadow: 0 14px 48px rgb(67 20 7 / .16);
   --app-scrollbar-track: transparent;
@@ -25,6 +28,9 @@ html[data-ceda-theme="essencial"].dark {
   --ui-bg-elevated: #2f2521;
   --ui-border: #40332d;
   --ui-border-accented: #7d6a61;
+  --ui-success: var(--color-green-400);
+  --ui-warning: var(--color-yellow-400);
+  --ui-error: var(--color-red-400);
   --app-raised: #241c19;
   --app-pop-shadow: 0 14px 48px rgb(0 0 0 / .5);
 }
@@ -61,8 +67,8 @@ html[data-ceda-theme="essencial"] .app-rail {
   --ui-border-accented: var(--color-orange-800);
   color: var(--ui-text);
 }
-html[data-ceda-theme="essencial"] table { font-size: .8125rem; }
-html[data-ceda-theme="essencial"] thead th {
+html[data-ceda-theme="essencial"] table:not([role="grid"]) { font-size: .8125rem; }
+html[data-ceda-theme="essencial"] table:not([role="grid"]) thead th {
   background: var(--ui-bg-elevated);
   color: var(--ui-text-highlighted);
   font-size: .8125rem;
@@ -73,3 +79,10 @@ html[data-ceda-theme="essencial"] [role="tablist"] {
   border-radius: 0;
   background: transparent;
 }
+html[data-ceda-theme="essencial"] [role="tablist"] [data-slot="indicator"] {
+  top: auto;
+  bottom: 0;
+  height: 2px;
+  border-radius: 0;
+}
+html[data-ceda-theme="essencial"] [role="tablist"]:has([data-slot="indicator"]) [role="tab"][data-state="active"] { color: var(--ui-primary); }
