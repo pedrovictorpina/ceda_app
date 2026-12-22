@@ -1,10 +1,12 @@
 <script setup lang="ts">
 const { opacity, allowTransparency } = useGlassAppearance()
 const opacityId = useId()
+const theme = useCedaTheme()
 const appearance = useCedaAppearance()
 const options = [
   { label: 'iOS 27', value: 'ios27', description: 'Liquid Glass, com transparência ajustável.' },
-  { label: 'Padrão', value: 'classic', description: 'Visual anterior do CEDA, sem efeito de vidro.' }
+  { label: 'Padrão', value: 'classic', description: 'Visual anterior do CEDA, sem efeito de vidro.' },
+  { label: 'Essencial', value: 'essencial', description: 'Direto e compacto, com bordas finas e as cores do CEDA.' }
 ]
 </script>
 
@@ -31,7 +33,7 @@ const options = [
         Aparência
       </h2>
       <URadioGroup
-        v-model="appearance"
+        v-model="theme"
         :items="options"
         aria-label="Visual do CEDA"
         class="mb-4"
