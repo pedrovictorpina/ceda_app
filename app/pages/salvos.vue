@@ -54,7 +54,7 @@ onMounted(saved.load)
     </UCard>
     <div
       v-else
-      class="grid gap-4 md:grid-cols-2"
+      class="essencial-list grid gap-4 md:grid-cols-2"
     >
       <UCard
         v-for="message in saved.messages.value"

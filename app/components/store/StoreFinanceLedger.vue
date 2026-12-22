@@ -343,7 +343,7 @@ watch(() => [props.start, props.end, props.cashDayId], () => {
       />
       <div
         v-if="ready"
-        class="mt-4 grid grid-cols-2 gap-2 lg:grid-cols-4"
+        class="essencial-kpis mt-4 grid grid-cols-2 gap-2 lg:grid-cols-4"
       >
         <div
           v-for="item in [{ label: 'Vendas', value: summary.salesCents }, { label: 'Doações', value: summary.donationCents }, { label: 'Saídas', value: summary.expenseCents }, { label: 'Saldo do período', value: summary.balanceCents }]"
@@ -374,7 +374,7 @@ watch(() => [props.start, props.end, props.cashDayId], () => {
         />
         <div
           v-if="showSales"
-          class="mt-3 space-y-2"
+          class="essencial-list mt-3 space-y-2"
         >
           <div
             v-for="row in rows"
@@ -447,7 +447,7 @@ watch(() => [props.start, props.end, props.cashDayId], () => {
           />
           <UForm
             :state="{ kind, entryDate, description, amount }"
-            class="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
+            class="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 essencial:lg:grid-cols-2"
             @submit="saveEntry"
           >
             <UFormField label="Tipo">
@@ -510,59 +510,65 @@ watch(() => [props.start, props.end, props.cashDayId], () => {
           :aria-expanded="showEntries"
           @click="showEntries = !showEntries"
         />
-        <article
-          v-for="entry in (showEntries ? entries : [])"
-          :key="entry.id"
-          class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-default p-3"
+        <div
+          v-if="showEntries"
+          class="essencial-table space-y-2 [--columns:7rem_6rem_minmax(0,1fr)_8rem_13rem]"
         >
-          <div>
-            <p class="font-medium">
-              {{ entry.kind === 'expense' ? 'Saída' : 'Doação' }} · {{ entry.description }}
-            </p><p class="text-sm text-muted">
-              {{ displayDate(entry.entry_date) }} · {{ money(Math.round(Number(entry.amount) * 100)) }}{{ entry.voided_at ? ' · Estornado' : '' }}
-            </p>
-          </div>
-          <div
-            v-if="pendingVoid !== entry.id"
-            class="flex flex-wrap justify-end gap-2"
+          <ListHead :columns="['Data', 'Tipo', 'Descrição', 'Valor (R$)', '']" />
+          <article
+            v-for="entry in entries"
+            :key="entry.id"
+            class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-default p-3"
           >
-            <UButton
-              label="Editar"
-              color="neutral"
-              variant="outline"
-              :disabled="Boolean(pendingEntry) || saving"
-              @click="editEntry(entry)"
-            />
-            <UButton
-              label="Excluir"
-              color="error"
-              variant="outline"
-              :disabled="saving"
-              @click="pendingVoid = entry.id"
-            />
-          </div>
-          <div
-            v-else
-            class="flex flex-wrap justify-end gap-2"
-          >
-            <p class="w-full text-sm text-error">
-              Excluir definitivamente este lançamento?
-            </p>
-            <UButton
-              label="Confirmar exclusão"
-              color="error"
-              :loading="saving"
-              @click="deleteEntry(entry.id)"
-            />
-            <UButton
-              label="Cancelar"
-              color="neutral"
-              variant="ghost"
-              :disabled="saving"
-              @click="pendingVoid = null"
-            />
-          </div>
-        </article>
+            <div class="essencial:xl:contents">
+              <p class="font-medium essencial:xl:contents">
+                <span class="essencial:xl:col-start-2">{{ entry.kind === 'expense' ? 'Saída' : 'Doação' }}</span><span class="essencial:xl:hidden"> · </span><span>{{ entry.description }}</span>
+              </p><p class="text-sm text-muted essencial:xl:contents">
+                <span class="essencial:xl:col-start-1 essencial:xl:row-start-1">{{ displayDate(entry.entry_date) }}</span><span class="essencial:xl:hidden"> · </span><span class="essencial:xl:text-right">{{ money(Math.round(Number(entry.amount) * 100)) }}{{ entry.voided_at ? ' · Estornado' : '' }}</span>
+              </p>
+            </div>
+            <div
+              v-if="pendingVoid !== entry.id"
+              class="essencial:xl:col-start-5 flex flex-wrap justify-end gap-2"
+            >
+              <UButton
+                label="Editar"
+                color="neutral"
+                variant="outline"
+                :disabled="Boolean(pendingEntry) || saving"
+                @click="editEntry(entry)"
+              />
+              <UButton
+                label="Excluir"
+                color="error"
+                variant="outline"
+                :disabled="saving"
+                @click="pendingVoid = entry.id"
+              />
+            </div>
+            <div
+              v-else
+              class="flex flex-wrap justify-end gap-2 essencial:xl:col-span-full"
+            >
+              <p class="w-full text-sm text-error">
+                Excluir definitivamente este lançamento?
+              </p>
+              <UButton
+                label="Confirmar exclusão"
+                color="error"
+                :loading="saving"
+                @click="deleteEntry(entry.id)"
+              />
+              <UButton
+                label="Cancelar"
+                color="neutral"
+                variant="ghost"
+                :disabled="saving"
+                @click="pendingVoid = null"
+              />
+            </div>
+          </article>
+        </div>
       </div>
     </template>
   </section>

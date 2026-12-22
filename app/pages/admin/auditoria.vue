@@ -199,14 +199,15 @@ onMounted(loadAudit)
 
       <div
         v-else
-        class="mt-5 space-y-3"
+        class="essencial-table mt-5 space-y-3 [--columns:minmax(0,1.5fr)_minmax(0,2fr)_minmax(0,2fr)_11rem]"
       >
+        <ListHead :columns="['Ação', 'Registro', 'Pessoas', 'Data']" />
         <UCard
           v-for="entry in visibleEntries"
           :key="entry.id"
         >
-          <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-            <div class="min-w-0">
+          <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between essencial:xl:contents">
+            <div class="min-w-0 essencial:xl:contents">
               <div class="flex flex-wrap items-center gap-2">
                 <UBadge
                   color="primary"

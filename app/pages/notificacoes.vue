@@ -74,7 +74,7 @@ onMounted(() => loadNotifications())
     </UCard>
     <div
       v-else
-      class="space-y-3"
+      class="essencial-list space-y-3"
     >
       <UCard
         v-for="notification in visibleNotifications"

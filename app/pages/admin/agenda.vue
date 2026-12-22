@@ -376,7 +376,7 @@ useCreateFromQuery(openCreate)
       :description="errorMessage || feedback"
     />
 
-    <section class="mt-4 grid grid-cols-3 gap-2 sm:mt-6 sm:gap-4">
+    <section class="essencial-kpis mt-4 grid grid-cols-3 gap-2 sm:mt-6 sm:gap-4">
       <UCard :ui="{ body: 'p-3 sm:p-6' }">
         <UIcon
           name="i-lucide-calendar-days"
@@ -466,14 +466,15 @@ useCreateFromQuery(openCreate)
       </div>
       <div
         v-else-if="visibleEvents.length"
-        class="mt-5 grid gap-4 lg:grid-cols-2"
+        class="essencial-table mt-5 grid gap-4 lg:grid-cols-2 [--columns:minmax(0,1.4fr)_9rem_minmax(0,1.6fr)_minmax(0,1.2fr)_16rem]"
       >
+        <ListHead :columns="['Evento', 'Situação', 'Data', 'Local e responsável', '']" />
         <UCard
           v-for="event in visibleEvents"
           :key="event.id"
           :class="event.cancelled_at ? 'opacity-70' : ''"
         >
-          <div class="flex flex-wrap items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2 essencial:xl:col-start-2 essencial:xl:row-span-2">
             <UBadge
               color="neutral"
               variant="subtle"
@@ -492,10 +493,10 @@ useCreateFromQuery(openCreate)
               label="Ativo"
             />
           </div>
-          <h3 class="mt-4 text-lg font-semibold">
+          <h3 class="mt-4 text-lg font-semibold essencial:xl:col-start-1 essencial:xl:row-start-1">
             {{ event.title }}
           </h3>
-          <p class="mt-2 flex items-start gap-2 text-sm leading-6 text-muted">
+          <p class="mt-2 flex items-start gap-2 text-sm leading-6 text-muted essencial:xl:col-start-3 essencial:xl:row-span-2 essencial:xl:row-start-1">
             <UIcon
               name="i-lucide-calendar-clock"
               class="mt-0.5 size-4 shrink-0"
@@ -504,7 +505,7 @@ useCreateFromQuery(openCreate)
           </p>
           <p
             v-if="event.location"
-            class="mt-2 flex items-start gap-2 text-sm leading-6 text-muted"
+            class="mt-2 flex items-start gap-2 text-sm leading-6 text-muted essencial:xl:col-start-4 essencial:xl:row-start-1"
           >
             <UIcon
               name="i-lucide-map-pin"
@@ -512,7 +513,7 @@ useCreateFromQuery(openCreate)
             />
             <span>{{ event.location }}</span>
           </p>
-          <p class="mt-2 flex items-start gap-2 text-sm leading-6 text-muted">
+          <p class="mt-2 flex items-start gap-2 text-sm leading-6 text-muted essencial:xl:col-start-4 essencial:xl:row-start-2">
             <UIcon
               name="i-lucide-user-round"
               class="mt-0.5 size-4 shrink-0"
@@ -521,13 +522,13 @@ useCreateFromQuery(openCreate)
           </p>
           <p
             v-if="event.description"
-            class="mt-4 line-clamp-3 whitespace-pre-line text-sm leading-6 text-muted"
+            class="mt-4 line-clamp-3 whitespace-pre-line text-sm leading-6 text-muted essencial:xl:col-start-1 essencial:xl:row-start-2 essencial:xl:line-clamp-1"
           >
             {{ event.description }}
           </p>
           <div
             v-if="remindersByEvent.get(event.id)?.length"
-            class="mt-4 flex flex-wrap gap-2"
+            class="mt-4 flex flex-wrap gap-2 essencial:xl:col-span-full essencial:xl:row-start-3"
           >
             <UBadge
               v-for="reminder in remindersByEvent.get(event.id)"
@@ -538,13 +539,13 @@ useCreateFromQuery(openCreate)
             />
           </div>
           <template #footer>
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <p class="text-xs text-muted">
+            <div class="flex flex-wrap items-center justify-between gap-3 essencial:xl:contents">
+              <p class="text-xs text-muted essencial:xl:hidden">
                 Criado em {{ formatDate(event.created_at) }}
               </p>
               <div
                 v-if="!event.cancelled_at"
-                class="ml-auto flex flex-wrap justify-end gap-2"
+                class="ml-auto flex flex-wrap justify-end gap-2 essencial:xl:col-start-5 essencial:xl:row-span-2 essencial:xl:row-start-1"
               >
                 <UButton
                   size="sm"

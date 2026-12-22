@@ -178,7 +178,7 @@ const tiles = computed(() => [
     >
       Resumo
     </h2>
-    <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <div class="essencial-kpis grid grid-cols-2 gap-3 lg:grid-cols-4">
       <AdminDashboardStatTile
         v-for="tile in tiles"
         :key="tile.id"

@@ -151,7 +151,7 @@ onMounted(loadGroups)
     </div>
     <div
       v-else-if="filteredGroups.length"
-      class="grid gap-4 sm:grid-cols-2"
+      class="essencial-list grid gap-4 sm:grid-cols-2"
     >
       <UCard
         v-for="group in filteredGroups"

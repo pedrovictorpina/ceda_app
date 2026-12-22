@@ -646,7 +646,7 @@ watch(selectedCashDayId, () => {
         />
       </div>
       <template v-else>
-        <div class="mt-5 grid grid-cols-2 gap-2 xl:grid-cols-4">
+        <div class="essencial-kpis mt-5 grid grid-cols-2 gap-2 xl:grid-cols-4">
           <UCard
             class="overflow-hidden"
             :ui="{ body: 'p-3 sm:p-4' }"
@@ -847,7 +847,7 @@ watch(selectedCashDayId, () => {
               <div
                 v-for="product in (showAllLowStock ? lowStock : lowStock.slice(0, 5))"
                 :key="product.id"
-                class="flex items-center justify-between rounded-lg bg-elevated/60 p-3"
+                class="flex items-center justify-between rounded-lg bg-elevated/60 p-3 essencial:rounded-none essencial:border-b essencial:border-default essencial:bg-transparent essencial:px-0"
               >
                 <span class="font-medium">{{ product.name }}</span><UBadge
                   color="warning"
@@ -892,7 +892,7 @@ watch(selectedCashDayId, () => {
               <div
                 v-for="batch in (showAllExpiringBatches ? expiringBatches : expiringBatches.slice(0, 5))"
                 :key="batch.id"
-                class="flex items-center justify-between gap-3 rounded-lg bg-elevated/60 p-3"
+                class="flex items-center justify-between gap-3 rounded-lg bg-elevated/60 p-3 essencial:rounded-none essencial:border-b essencial:border-default essencial:bg-transparent essencial:px-0"
               >
                 <div>
                   <p class="font-medium">
@@ -937,29 +937,32 @@ watch(selectedCashDayId, () => {
             v-if="orders.length"
             class="space-y-3"
           >
-            <article
-              v-for="order in orders.slice(0, 5)"
-              :key="order.id"
-              class="rounded-xl border border-default p-3"
-            >
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <strong>Pedido {{ displayOrderNumber(order) }}</strong>
-                <UBadge
-                  :color="statusColors[order.status]"
-                  variant="subtle"
-                  :label="statusLabels[order.status]"
-                />
-              </div>
-              <p class="mt-1 text-sm text-muted">
-                {{ formatDateTime(order.created_at) }}
-              </p>
-              <p class="mt-2 text-sm">
-                {{ order.store_order_items.map(item => `${relationName(item.product) || 'Produto'} × ${formatQuantity(item.quantity)}`).join(', ') }}
-              </p>
-              <p class="mt-2 font-semibold">
-                {{ formatMoney(order.total_amount) }}
-              </p>
-            </article>
+            <div class="essencial-table space-y-3 [--columns:minmax(0,1.2fr)_11rem_10rem_minmax(0,2fr)_7rem]">
+              <ListHead :columns="['Pedido', 'Situação', 'Data', 'Itens', 'Total']" />
+              <article
+                v-for="order in orders.slice(0, 5)"
+                :key="order.id"
+                class="rounded-xl border border-default p-3"
+              >
+                <div class="flex flex-wrap items-center justify-between gap-2 essencial:xl:contents">
+                  <strong>Pedido {{ displayOrderNumber(order) }}</strong>
+                  <UBadge
+                    :color="statusColors[order.status]"
+                    variant="subtle"
+                    :label="statusLabels[order.status]"
+                  />
+                </div>
+                <p class="mt-1 text-sm text-muted">
+                  {{ formatDateTime(order.created_at) }}
+                </p>
+                <p class="mt-2 text-sm">
+                  {{ order.store_order_items.map(item => `${relationName(item.product) || 'Produto'} × ${formatQuantity(item.quantity)}`).join(', ') }}
+                </p>
+                <p class="mt-2 font-semibold essencial:xl:text-right">
+                  {{ formatMoney(order.total_amount) }}
+                </p>
+              </article>
+            </div>
             <div class="flex justify-end">
               <UButton
                 v-if="orders.length > 5"
@@ -986,7 +989,7 @@ watch(selectedCashDayId, () => {
           <template #body>
             <div
               v-if="orders.length"
-              class="space-y-3 md:hidden"
+              class="essencial-list space-y-3 md:hidden"
             >
               <article
                 v-for="order in paginatedOrders"
