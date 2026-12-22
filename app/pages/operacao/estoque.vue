@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { watch } from 'vue'
 import { canOperateStore } from '~/utils/authorization'
 import { randomId } from '~/utils/randomId'
 import { parseMoneyInput } from '~/utils/storeMoney'
@@ -38,6 +39,7 @@ const productPhotoPreview = ref('')
 const productPhotoInputKey = ref(0)
 const batchForm = reactive({ quantity: 1, unitCost: null as number | null, expiresOn: '' })
 const editingProductId = ref<string | null>(null)
+const editingSection = ref('produto')
 const deletingProductId = ref<string | null>(null)
 const editForm = reactive({ name: '', description: '', salePrice: 0 })
 const editPhoto = ref<File | null>(null)
@@ -47,6 +49,13 @@ const removeExistingPhoto = ref(false)
 const showExcludedProducts = ref(false)
 const productSearch = ref('')
 const productModalOpen = ref(false)
+const batchesModalOpen = ref(false)
+const batchPage = ref(1)
+const batchTotal = ref(0)
+const batchPageSize = 10
+const pagedBatches = ref<InventoryBatch[]>([])
+const loadingBatches = ref(false)
+const batchesError = ref(false)
 const previewProduct = ref<Product | null>(null)
 
 const canManageInventory = computed(() => canOperateStore(auth.profile))
@@ -129,6 +138,7 @@ function cancelEdit() {
 
 function startEdit(product: Product) {
   cancelEdit()
+  editingSection.value = 'produto'
   deletingProductId.value = null
   editingProductId.value = product.id
   feedback.value = ''
@@ -146,13 +156,36 @@ async function loadInventory() {
   loading.value = true
   const [productsResult, batchesResult] = await Promise.all([
     $supabase.from('store_products').select('id, name, description, image_path, sale_price, stock_available, active').order('name'),
-    $supabase.from('inventory_batches').select('id, product_id, quantity_received, quantity_on_hand, expires_on, created_at, product:store_products(name)').order('created_at', { ascending: false }).limit(20)
+    $supabase.from('inventory_batches').select('id, product_id, quantity_received, quantity_on_hand, expires_on, created_at, product:store_products(name)').order('created_at', { ascending: false }).order('id', { ascending: false }).limit(3)
   ])
   products.value = (productsResult.data || []) as Product[]
   batches.value = (batchesResult.data || []) as unknown as InventoryBatch[]
   if (productsResult.error || batchesResult.error) feedback.value = 'Não foi possível carregar o estoque.'
   loading.value = false
 }
+
+watch([batchesModalOpen, batchPage], async ([open, page], _, onCleanup) => {
+  if (!open) return
+  const { $supabase } = useNuxtApp()
+  if (!$supabase || !canManageInventory.value) return
+  let current = true
+  onCleanup(() => {
+    current = false
+  })
+  loadingBatches.value = true
+  batchesError.value = false
+  const start = (page - 1) * batchPageSize
+  const { data, error, count } = await $supabase.from('inventory_batches')
+    .select('id, product_id, quantity_received, quantity_on_hand, expires_on, created_at, product:store_products(name)', { count: 'exact' })
+    .order('created_at', { ascending: false })
+    .order('id', { ascending: false })
+    .range(start, start + batchPageSize - 1)
+  if (!current) return
+  pagedBatches.value = (data || []) as unknown as InventoryBatch[]
+  batchTotal.value = count ?? 0
+  batchesError.value = Boolean(error)
+  loadingBatches.value = false
+})
 
 async function saveProduct(product: Product) {
   const { $supabase } = useNuxtApp()
@@ -314,13 +347,6 @@ onUnmounted(() => {
         class="min-h-11"
       />
       <UButton
-        label="Novo produto"
-        color="neutral"
-        variant="outline"
-        class="min-h-11"
-        @click="productModalOpen = true"
-      />
-      <UButton
         icon="i-lucide-refresh-cw"
         color="neutral"
         variant="outline"
@@ -330,6 +356,13 @@ onUnmounted(() => {
         @click="loadInventory"
       />
     </div>
+    <UButton
+      v-if="canManageInventory"
+      label="Novo produto"
+      icon="i-lucide-plus"
+      class="hide-while-typing fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] z-30 min-h-11 rounded-full px-4 shadow-xl md:bottom-6 md:right-8"
+      @click="productModalOpen = true"
+    />
     <UAlert
       v-if="feedback"
       class="mt-5"
@@ -337,13 +370,19 @@ onUnmounted(() => {
       variant="subtle"
       :description="feedback"
     />
-    <BrandLoader
-      v-if="loading"
-      class="my-5"
-      label="Carregando estoque…"
-    />
     <div
-      v-if="canManageInventory"
+      v-if="loading && canManageInventory"
+      class="mt-5 grid grid-cols-3 gap-2"
+      aria-label="Carregando resumo do estoque"
+    >
+      <USkeleton
+        v-for="item in 3"
+        :key="item"
+        class="h-20 rounded-xl"
+      />
+    </div>
+    <div
+      v-else-if="canManageInventory"
       class="mt-5 grid grid-cols-3 gap-2"
     >
       <UCard :ui="{ body: 'p-3 sm:p-4' }">
@@ -362,7 +401,7 @@ onUnmounted(() => {
       </UCard>
       <UCard :ui="{ body: 'p-3 sm:p-4' }">
         <p class="text-xs text-muted">
-          Precisam de reposição
+          Para repor
         </p><p class="mt-1 text-xl font-bold text-warning">
           {{ lowStockProducts.length }}
         </p>
@@ -462,7 +501,7 @@ onUnmounted(() => {
           <p class="text-sm font-semibold uppercase tracking-[0.18em] text-primary">
             Saldo atual
           </p>
-          <h2 class="mt-1 text-2xl font-bold">
+          <h2 class="mt-1 text-lg font-bold sm:text-2xl">
             Visão do estoque
           </h2>
           <p class="mt-1 text-sm text-muted">
@@ -570,7 +609,7 @@ onUnmounted(() => {
               class="size-8 text-muted/50"
             />
           </div>
-          <div class="mt-4 flex flex-wrap gap-2 border-t border-default pt-4">
+          <div class="mt-4 flex flex-wrap justify-end gap-2 border-t border-default pt-4">
             <UButton
               size="sm"
               color="neutral"
@@ -658,7 +697,7 @@ onUnmounted(() => {
         description="Atualize o produto ou registre uma entrada de estoque."
         :dismissible="!saving"
         :close="!saving"
-        :ui="{ content: 'left-0 top-0 h-dvh max-h-dvh w-screen max-w-none translate-x-0 translate-y-0 rounded-none', header: 'pr-14 pt-[max(1rem,env(safe-area-inset-top))]', close: 'top-[max(1rem,env(safe-area-inset-top))]', body: 'overflow-y-auto pb-[max(1rem,env(safe-area-inset-bottom))]' }"
+        :ui="{ content: 'left-0 top-0 h-dvh max-h-dvh w-screen max-w-none translate-x-0 translate-y-0 rounded-none sm:left-1/2 sm:top-1/2 sm:h-auto sm:max-h-[calc(100dvh-4rem)] sm:w-[calc(100vw-2rem)] sm:max-w-3xl sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-lg', header: 'pr-14 pt-[max(1rem,env(safe-area-inset-top))]', close: 'top-[max(1rem,env(safe-area-inset-top))]', body: 'overflow-y-auto pb-[max(1rem,env(safe-area-inset-bottom))]' }"
         @update:open="!$event && cancelEdit()"
       >
         <template #body>
@@ -669,7 +708,17 @@ onUnmounted(() => {
               variant="subtle"
               :description="feedback"
             />
-            <div class="space-y-4">
+            <UTabs
+              v-model="editingSection"
+              :items="[{ label: 'Dados do produto', value: 'produto', icon: 'i-lucide-pencil' }, { label: 'Entrada de estoque', value: 'estoque', icon: 'i-lucide-package-plus' }]"
+              :content="false"
+              :ui="{ trigger: 'min-h-11 flex-1' }"
+              aria-label="Seções da edição"
+            />
+            <div
+              v-show="editingSection === 'produto'"
+              class="space-y-4"
+            >
               <UFormField label="Nome">
                 <UInput
                   v-model="editForm.name"
@@ -693,8 +742,41 @@ onUnmounted(() => {
                   @update:model-value="editForm.salePrice = parseMoneyInput(String($event))"
                 />
               </UFormField>
+              <div
+                v-if="editPhotoPreview || (editingProduct.image_path && !removeExistingPhoto)"
+                class="flex items-center gap-3"
+              >
+                <img
+                  :src="editPhotoPreview || productImageUrl(editingProduct.image_path)"
+                  :alt="editPhotoPreview ? 'Prévia da nova foto' : 'Foto atual do produto'"
+                  class="size-20 rounded-xl object-cover"
+                >
+                <div>
+                  <p class="text-sm text-muted">
+                    {{ editPhotoPreview ? 'Nova foto selecionada' : 'Foto atual' }}
+                  </p>
+                  <UButton
+                    v-if="editPhoto"
+                    size="sm"
+                    color="neutral"
+                    variant="ghost"
+                    icon="i-lucide-x"
+                    label="Descartar nova foto"
+                    @click="clearEditPhoto"
+                  />
+                  <UButton
+                    v-else-if="editingProduct.image_path && !removeExistingPhoto"
+                    size="sm"
+                    color="neutral"
+                    variant="ghost"
+                    icon="i-lucide-image-off"
+                    label="Remover foto atual"
+                    @click="removeExistingPhoto = true"
+                  />
+                </div>
+              </div>
               <UFormField
-                label="Trocar foto"
+                label="Foto do produto"
                 hint="JPG, PNG ou WebP de até 5 MB"
               >
                 <StorePhotoPicker
@@ -702,28 +784,21 @@ onUnmounted(() => {
                   @file="selectEditPhoto"
                 />
               </UFormField>
-              <img
-                v-if="editPhotoPreview"
-                :src="editPhotoPreview"
-                alt="Prévia da nova foto"
-                class="size-20 rounded-xl object-cover"
-              >
-              <UButton
-                v-if="editingProduct.image_path && !removeExistingPhoto && !editPhoto"
-                size="sm"
-                color="neutral"
-                variant="ghost"
-                icon="i-lucide-image-off"
-                label="Remover foto atual"
-                @click="removeExistingPhoto = true"
-              />
               <p
                 v-if="removeExistingPhoto"
                 class="text-sm text-muted"
               >
                 A foto atual será removida ao salvar.
               </p>
-              <div class="flex flex-wrap gap-2">
+              <UButton
+                v-if="removeExistingPhoto"
+                size="sm"
+                color="neutral"
+                variant="outline"
+                label="Manter foto atual"
+                @click="removeExistingPhoto = false"
+              />
+              <div class="flex flex-wrap justify-end gap-2">
                 <UButton
                   size="sm"
                   icon="i-lucide-save"
@@ -742,13 +817,19 @@ onUnmounted(() => {
                 />
               </div>
             </div>
-            <section class="space-y-4 border-t border-default pt-5">
+            <section
+              v-show="editingSection === 'estoque'"
+              class="space-y-4"
+            >
               <div>
                 <h3 class="text-lg font-semibold">
                   Entrada de estoque
                 </h3>
                 <p class="text-sm text-muted">
                   Registre um lote para atualizar o saldo.
+                </p>
+                <p class="mt-2 text-sm font-medium">
+                  Saldo disponível: {{ editingProduct.stock_available }}
                 </p>
               </div>
               <UFormField
@@ -760,6 +841,7 @@ onUnmounted(() => {
                   type="number"
                   min="0.001"
                   step="0.001"
+                  class="w-full"
                 />
               </UFormField>
               <UFormField label="Custo unitário opcional">
@@ -768,19 +850,22 @@ onUnmounted(() => {
                   type="text"
                   inputmode="numeric"
                   maxlength="22"
+                  class="w-full"
                   @update:model-value="batchForm.unitCost = /\d/.test(String($event)) ? parseMoneyInput(String($event)) : null"
                 />
               </UFormField>
               <UFormField label="Validade opcional">
                 <AppDatePicker v-model="batchForm.expiresOn" />
               </UFormField>
-              <UButton
-                :loading="saving"
-                :disabled="!Number.isFinite(batchForm.quantity) || batchForm.quantity <= 0 || (batchForm.unitCost !== null && (!Number.isFinite(batchForm.unitCost) || batchForm.unitCost > 9999999999.99))"
-                label="Registrar entrada"
-                icon="i-lucide-package-plus"
-                @click="addBatch"
-              />
+              <div class="flex justify-end">
+                <UButton
+                  :loading="saving"
+                  :disabled="!Number.isFinite(batchForm.quantity) || batchForm.quantity <= 0 || (batchForm.unitCost !== null && (!Number.isFinite(batchForm.unitCost) || batchForm.unitCost > 9999999999.99))"
+                  label="Registrar entrada"
+                  icon="i-lucide-package-plus"
+                  @click="addBatch"
+                />
+              </div>
             </section>
           </div>
         </template>
@@ -842,7 +927,15 @@ onUnmounted(() => {
       <p class="mt-1 text-sm text-muted">
         Últimos lotes registrados e saldo restante em cada lote.
       </p>
-      <div class="mt-4 space-y-2">
+      <USkeleton
+        v-if="loading"
+        class="mt-4 h-24 rounded-xl"
+        aria-label="Carregando entradas recentes"
+      />
+      <div
+        v-else
+        class="mt-4 space-y-2"
+      >
         <div
           v-for="batch in batches"
           :key="batch.id"
@@ -869,6 +962,73 @@ onUnmounted(() => {
           Nenhuma entrada registrada.
         </p>
       </div>
+      <UButton
+        v-if="!loading && batches.length === 3"
+        class="mt-4"
+        color="neutral"
+        variant="outline"
+        label="Ver mais"
+        @click="batchPage = 1; batchesModalOpen = true"
+      />
+      <UModal
+        v-model:open="batchesModalOpen"
+        title="Entradas de estoque"
+        description="Lotes registrados e saldo restante em cada lote."
+      >
+        <template #body>
+          <BrandLoader
+            v-if="loadingBatches"
+            label="Carregando entradas…"
+          />
+          <UAlert
+            v-else-if="batchesError"
+            color="error"
+            variant="subtle"
+            title="Não foi possível carregar as entradas"
+            description="Feche a janela e tente novamente."
+          />
+          <div
+            v-else
+            class="space-y-2"
+          >
+            <div
+              v-for="batch in pagedBatches"
+              :key="batch.id"
+              class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-default p-3"
+            >
+              <div>
+                <p class="font-semibold">
+                  {{ relationName(batch.product) || 'Produto' }}
+                </p>
+                <p class="text-sm text-muted">
+                  {{ new Date(batch.created_at).toLocaleDateString('pt-BR') }} · {{ batch.quantity_received }} recebidos · {{ batch.quantity_on_hand }} restantes
+                </p>
+              </div>
+              <UBadge
+                v-if="batch.expires_on"
+                color="neutral"
+                variant="subtle"
+                :label="`Validade ${new Date(`${batch.expires_on}T12:00:00`).toLocaleDateString('pt-BR')}`"
+              />
+            </div>
+            <p
+              v-if="!pagedBatches.length"
+              class="text-sm text-muted"
+            >
+              Nenhuma entrada registrada.
+            </p>
+          </div>
+          <UPagination
+            v-if="!loadingBatches && !batchesError && batchTotal > batchPageSize"
+            v-model:page="batchPage"
+            :total="batchTotal"
+            :items-per-page="batchPageSize"
+            :sibling-count="0"
+            class="mt-4 flex justify-center"
+            aria-label="Páginas de entradas de estoque"
+          />
+        </template>
+      </UModal>
     </section>
   </div>
 </template>

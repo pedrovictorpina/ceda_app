@@ -23,7 +23,7 @@ describe('store cart drafts', () => {
     expect(readStoreCartDraft(storage, 'account-b', 200)).toBeNull()
     const draft = readStoreCartDraft(storage, 'account-a', 200)!
     expect(draft.note).toBe('Sem gelo')
-    expect(restoreStoreCartDraft(draft, [{ ...product, sale_price: 7, stock_available: 2 }])).toEqual([{ ...product, sale_price: 7, stock_available: 2, quantity: 2 }])
+    expect(restoreStoreCartDraft(draft, [{ ...product, sale_price: 7, stock_available: 2 }])).toEqual([{ ...product, sale_price: 7, stock_available: 2, quantity: 3 }])
     expect(restoreStoreCartDraft(draft, [])).toEqual([])
     expect(storage.getItem(`${STORE_CART_DRAFT_PREFIX}account-a`)).not.toContain('sale_price')
   })

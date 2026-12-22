@@ -1,5 +1,5 @@
 <script setup lang="ts">
-defineProps<{ quantity: number, max: number, name: string, size?: 'sm' | 'md' }>()
+defineProps<{ quantity: number, name: string, size?: 'sm' | 'md' }>()
 const emit = defineEmits<{ change: [quantity: number] }>()
 
 const buttonSize = 'size-11'
@@ -35,7 +35,6 @@ const buttonSize = 'size-11'
       type="button"
       class="focus-ring grid shrink-0 place-items-center rounded-full bg-primary text-inverted shadow-sm transition active:scale-90 disabled:cursor-not-allowed disabled:bg-primary/30 disabled:shadow-none"
       :class="buttonSize"
-      :disabled="quantity >= max"
       :aria-label="`Aumentar ${name}`"
       @click="emit('change', quantity + 1)"
     >

@@ -27,7 +27,6 @@ const availableProducts = computed(() => props.products.flatMap((product) => {
   if (!selectedProductIds.value.includes(product.id) && !original) return []
   if (!product.active && !cartQuantityOf(cart.value, product.id)) return []
   const stock = product.active ? Number(product.stock_available) + quantity : quantity
-  if (stock < 1 && !original) return []
   return [{ ...product, sale_price: Number(original?.unit_price ?? product.sale_price), stock_available: stock }]
 }))
 const visibleProducts = computed(() => {

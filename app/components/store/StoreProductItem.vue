@@ -5,7 +5,9 @@ const props = defineProps<{ product: StoreProduct, quantity: number, imageUrl: s
 const emit = defineEmits<{ change: [quantity: number] }>()
 
 const lowStock = computed(() => props.product.stock_available <= 5)
-const stockLabel = computed(() => props.product.stock_available === 1
+const stockLabel = computed(() => props.product.stock_available <= 0
+  ? 'Sem estoque'
+  : props.product.stock_available === 1
   ? 'Última unidade'
   : lowStock.value ? `Restam ${props.product.stock_available}` : `${props.product.stock_available} disponíveis`)
 </script>
@@ -65,7 +67,6 @@ const stockLabel = computed(() => props.product.stock_available === 1
           v-if="quantity"
           size="sm"
           :quantity="quantity"
-          :max="product.stock_available"
           :name="product.name"
           @change="emit('change', $event)"
         />

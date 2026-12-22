@@ -18,11 +18,12 @@ describe('store cart', () => {
     expect(cart[0]?.quantity).toBe(1)
   })
 
-  it('refuses quantities above the available stock', () => {
+  it('accepts quantities above the available stock', () => {
     const cart: CartItem[] = [{ ...water, quantity: 2 }]
     const result = setCartQuantity(cart, water, 3)
-    expect(result).toMatchObject({ ok: false, reason: 'out_of_stock' })
-    expect(result.cart).toEqual(cart)
+    expect(result.cart).toEqual([{ ...water, quantity: 3 }])
+    expect(setCartQuantity([], { ...water, stock_available: 0 }, 1).cart)
+      .toEqual([{ ...water, stock_available: 0, quantity: 1 }])
   })
 
   it('removes the item when quantity reaches zero', () => {
@@ -41,6 +42,6 @@ describe('store cart', () => {
   it('reconciles the cart with refreshed stock', () => {
     const cart: CartItem[] = [{ ...water, quantity: 2 }, { ...cake, quantity: 4 }]
     const refreshed = [{ ...cake, stock_available: 3, sale_price: 8 }]
-    expect(reconcileCart(cart, refreshed)).toEqual([{ ...cake, stock_available: 3, sale_price: 8, quantity: 3 }])
+    expect(reconcileCart(cart, refreshed)).toEqual([{ ...cake, stock_available: 3, sale_price: 8, quantity: 4 }])
   })
 })

@@ -44,7 +44,6 @@ const emit = defineEmits<{ change: [item: CartItem, quantity: number] }>()
       <StoreQuantityStepper
         size="sm"
         :quantity="item.quantity"
-        :max="item.stock_available"
         :name="item.name"
         @change="emit('change', item, $event)"
       />

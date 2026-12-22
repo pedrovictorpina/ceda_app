@@ -70,7 +70,7 @@ async function loadStore(silent = false) {
     cashFlowAvailable.value = !error
   } else if (cashFlowAvailable.value) await $supabase.rpc('sync_store_cash_day')
   const [productsResult, ordersResult, cashDayResult] = await Promise.all([
-    $supabase.from('store_products').select('*').eq('active', true).gt('stock_available', 0).order('name'),
+    $supabase.from('store_products').select('*').eq('active', true).order('name'),
     $supabase.from('store_orders').select('id, order_number, daily_order_number, daily_order_date, status, total_amount, created_at').eq('buyer_id', ownerId).order('created_at', { ascending: false }).limit(20),
     cashFlowAvailable.value
       ? $supabase.from('store_cash_days').select('id').eq('status', 'open').limit(1).maybeSingle()
@@ -93,7 +93,7 @@ async function loadStore(silent = false) {
     cart.value = restoreStoreCartDraft(pendingDraft, products.value)
     note.value = pendingDraft.note
     const adjusted = countCart(cart.value) < pendingDraft.items.reduce((sum, item) => sum + item.quantity, 0)
-    toast.add({ title: adjusted ? 'Pedido recuperado e ajustado' : 'Seu pedido foi recuperado', description: adjusted ? 'Revise os itens: o estoque ou os produtos do dia mudaram.' : 'Confira os itens e os preços atuais antes de enviar.', color: adjusted ? 'warning' : 'neutral' })
+    toast.add({ title: adjusted ? 'Pedido recuperado e ajustado' : 'Seu pedido foi recuperado', description: adjusted ? 'Revise os itens: os produtos do dia mudaram.' : 'Confira os itens e os preços atuais antes de enviar.', color: adjusted ? 'warning' : 'neutral' })
     pendingDraft = null
   }
   draftReady = true
@@ -113,7 +113,7 @@ function syncCartWithStock() {
   const previousTotal = cartTotal.value
   cart.value = reconcileCart(cart.value, products.value)
   if (cartItemsCount.value < previousCount) {
-    toast.add({ title: 'Pedido ajustado', description: 'Alguns itens esgotaram e foram retirados ou reduzidos no seu pedido.', color: 'warning', icon: 'i-lucide-package-minus' })
+    toast.add({ title: 'Pedido ajustado', description: 'Alguns produtos não estão mais disponíveis e foram retirados do seu pedido.', color: 'warning', icon: 'i-lucide-package-minus' })
   } else if (cartTotal.value !== previousTotal) {
     toast.add({ title: 'Valores atualizados', description: 'O preço de um item mudou. Confira o total do pedido antes de enviar.', color: 'warning', icon: 'i-lucide-receipt' })
   }
@@ -125,10 +125,6 @@ function tapFeedback() {
 
 function changeQuantity(product: StoreProduct, quantity: number) {
   const result = setCartQuantity(cart.value, product, quantity)
-  if (!result.ok) {
-    toast.add({ title: 'Estoque no limite', description: `Há somente ${product.stock_available} unidade(s) de ${product.name}.`, color: 'warning', icon: 'i-lucide-package' })
-    return
-  }
   cart.value = result.cart
   orderError.value = ''
   tapFeedback()
@@ -380,7 +376,7 @@ onUnmounted(() => {
               {{ cashDayOpen ? 'Nenhum item disponível agora' : 'Caixa fechado' }}
             </p>
             <p class="mt-1 max-w-sm text-sm text-muted">
-              {{ cashDayOpen ? 'O caixa ainda não liberou produtos com estoque.' : 'Os produtos aparecem aqui quando o responsável inicia as vendas do dia.' }}
+              {{ cashDayOpen ? 'O caixa ainda não liberou produtos.' : 'Os produtos aparecem aqui quando o responsável inicia as vendas do dia.' }}
             </p>
           </div>
         </div>

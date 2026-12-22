@@ -95,6 +95,11 @@ const batches = ref<InventoryBatch[]>([])
 const loading = ref(true)
 const exporting = ref(false)
 const feedback = ref('')
+const filtersOpen = ref(false)
+const showAllBestSellers = ref(false)
+const showAllLowStock = ref(false)
+const showAllExpiringBatches = ref(false)
+const ordersModalOpen = ref(false)
 const reportPanel = ref<HTMLElement | null>(null)
 const orderColumns: TableColumn<StoreOrder>[] = [
   { accessorKey: 'order_number', header: 'Pedido' },
@@ -169,7 +174,7 @@ const bestSellers = computed(() => {
       rows.set(item.product_id, row)
     }
   }
-  return [...rows.values()].sort((a, b) => b.quantity - a.quantity).slice(0, 6)
+  return [...rows.values()].sort((a, b) => b.quantity - a.quantity)
 })
 
 const lowStock = computed(() => products.value.filter(product => product.active && Number(product.stock_available) <= 5).sort((a, b) => Number(a.stock_available) - Number(b.stock_available)))
@@ -401,98 +406,118 @@ watch(selectedCashDayId, () => {
       icon="i-lucide-chart-no-axes-combined"
     />
 
-    <div
-      v-if="recentDays.length"
-      class="mb-5 flex flex-wrap items-center gap-2"
-    >
-      <span class="mr-1 text-sm font-medium text-muted">Operações:</span>
+    <div class="flex flex-wrap items-center gap-3">
       <UButton
-        v-for="day in recentDays"
-        :key="day.id"
-        :to="`/operacao/relatorios?dia=${day.id}`"
-        :label="day.started_at ? new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: 'America/Sao_Paulo' }).format(new Date(day.started_at)) : `${day.business_date.split('-').reverse().join('/')} · não iniciada`"
-        :color="selectedCashDayId === day.id ? 'primary' : 'neutral'"
-        :variant="selectedCashDayId === day.id ? 'solid' : 'outline'"
-        size="sm"
-      />
-      <UButton
-        v-if="selectedCashDayId"
-        to="/operacao/relatorios"
-        label="Outros períodos"
+        label="Filtros"
+        icon="i-lucide-sliders-horizontal"
         color="neutral"
-        variant="ghost"
-        size="sm"
+        variant="outline"
+        @click="filtersOpen = true"
       />
+      <span class="text-sm text-muted">{{ rangeLabel }}</span>
     </div>
-
-    <BrandLoader
-      v-if="loading"
-      class="my-5"
-      label="Carregando relatórios…"
-    />
-
-    <section class="rounded-2xl border border-default bg-elevated/30 p-4 shadow-sm sm:p-5">
-      <div class="flex flex-col justify-between gap-4 xl:flex-row xl:items-end">
-        <div>
-          <p class="text-sm font-semibold uppercase tracking-[0.18em] text-primary">
-            Período de análise
-          </p>
-          <div
-            v-if="!cashDay"
-            class="mt-3 flex flex-wrap gap-2"
-          >
-            <UButton
-              v-for="preset in presets"
-              :key="preset.value"
-              :label="preset.label"
-              :color="selectedPreset === preset.value ? 'primary' : 'neutral'"
-              :variant="selectedPreset === preset.value ? 'solid' : 'outline'"
-              size="sm"
-              @click="setPreset(preset.value)"
-            />
-          </div>
-          <p class="mt-3 flex items-center gap-2 text-sm text-muted">
-            <UIcon
-              name="i-lucide-calendar-range"
-              class="size-4 text-primary"
-            />
-            {{ rangeLabel }}
-          </p>
-        </div>
-        <div class="flex flex-wrap items-end gap-3">
-          <UFormField
-            v-if="!cashDay && selectedPreset === 'custom'"
-            label="Data inicial"
-          >
-            <AppDatePicker v-model="startDate" />
-          </UFormField>
-          <UFormField
-            v-if="!cashDay && selectedPreset === 'custom'"
-            label="Data final"
-          >
-            <AppDatePicker v-model="endDate" />
-          </UFormField>
+    <UModal
+      v-model:open="filtersOpen"
+      title="Filtros do relatório"
+      description="Selecione uma operação ou período de análise."
+      :ui="{ content: 'max-h-[calc(100dvh-2rem)]', body: 'overflow-y-auto' }"
+    >
+      <template #body>
+        <UAlert
+          v-if="feedback"
+          class="mb-4"
+          color="warning"
+          variant="subtle"
+          :description="feedback"
+        />
+        <div
+          v-if="recentDays.length"
+          class="mb-5 flex flex-wrap items-center gap-2"
+        >
+          <span class="mr-1 text-sm font-medium text-muted">Operações:</span>
           <UButton
-            v-if="!cashDay && selectedPreset === 'custom'"
-            label="Aplicar"
-            icon="i-lucide-filter"
-            :loading="loading"
-            @click="loadReport"
+            v-for="day in recentDays"
+            :key="day.id"
+            :to="`/operacao/relatorios?dia=${day.id}`"
+            :label="day.started_at ? new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: 'America/Sao_Paulo' }).format(new Date(day.started_at)) : `${day.business_date.split('-').reverse().join('/')} · não iniciada`"
+            :color="selectedCashDayId === day.id ? 'primary' : 'neutral'"
+            :variant="selectedCashDayId === day.id ? 'solid' : 'outline'"
+            size="sm"
           />
           <UButton
+            v-if="selectedCashDayId"
+            to="/operacao/relatorios"
+            label="Outros períodos"
             color="neutral"
-            variant="outline"
-            icon="i-lucide-refresh-cw"
-            :loading="loading"
-            aria-label="Atualizar relatório"
-            @click="loadReport"
+            variant="ghost"
+            size="sm"
           />
         </div>
-      </div>
-      <div class="mt-4 border-t border-default pt-3 text-xs leading-5 text-muted">
-        Os indicadores consideram o período selecionado. Pedidos aguardando caixa continuam visíveis, mas só entram no faturamento após a confirmação.
-      </div>
-    </section>
+
+        <section class="rounded-2xl border border-default bg-elevated/30 p-4 shadow-sm sm:p-5">
+          <div class="flex flex-col justify-between gap-4 xl:flex-row xl:items-end">
+            <div>
+              <p class="text-sm font-semibold uppercase tracking-[0.18em] text-primary">
+                Período de análise
+              </p>
+              <div
+                v-if="!cashDay"
+                class="mt-3 flex flex-wrap gap-2"
+              >
+                <UButton
+                  v-for="preset in presets"
+                  :key="preset.value"
+                  :label="preset.label"
+                  :color="selectedPreset === preset.value ? 'primary' : 'neutral'"
+                  :variant="selectedPreset === preset.value ? 'solid' : 'outline'"
+                  size="sm"
+                  @click="setPreset(preset.value)"
+                />
+              </div>
+              <p class="mt-3 flex items-center gap-2 text-sm text-muted">
+                <UIcon
+                  name="i-lucide-calendar-range"
+                  class="size-4 text-primary"
+                />
+                {{ rangeLabel }}
+              </p>
+            </div>
+            <div class="flex flex-wrap items-end gap-3">
+              <UFormField
+                v-if="!cashDay && selectedPreset === 'custom'"
+                label="Data inicial"
+              >
+                <AppDatePicker v-model="startDate" />
+              </UFormField>
+              <UFormField
+                v-if="!cashDay && selectedPreset === 'custom'"
+                label="Data final"
+              >
+                <AppDatePicker v-model="endDate" />
+              </UFormField>
+              <UButton
+                v-if="!cashDay && selectedPreset === 'custom'"
+                label="Aplicar"
+                icon="i-lucide-filter"
+                :loading="loading"
+                @click="loadReport"
+              />
+              <UButton
+                color="neutral"
+                variant="outline"
+                icon="i-lucide-refresh-cw"
+                :loading="loading"
+                aria-label="Atualizar relatório"
+                @click="loadReport"
+              />
+            </div>
+          </div>
+          <div class="mt-4 border-t border-default pt-3 text-xs leading-5 text-muted">
+            Os indicadores consideram o período selecionado. Pedidos aguardando caixa continuam visíveis, mas só entram no faturamento após a confirmação.
+          </div>
+        </section>
+      </template>
+    </UModal>
 
     <UAlert
       v-if="feedback"
@@ -509,8 +534,13 @@ watch(selectedCashDayId, () => {
       variant="subtle"
       description="Os lançamentos financeiros são agrupados por data e estão disponíveis em Outros períodos."
     />
+    <USkeleton
+      v-if="loading"
+      class="mt-6 h-48 rounded-2xl"
+      aria-label="Carregando resumo financeiro"
+    />
     <StoreFinanceLedger
-      v-if="!loading && !cashDay && effectiveDates.start && effectiveDates.end"
+      v-else-if="!cashDay && effectiveDates.start && effectiveDates.end"
       :start="effectiveDates.start"
       :end="effectiveDates.end"
     />
@@ -527,7 +557,7 @@ watch(selectedCashDayId, () => {
           </p>
           <h2
             id="store-report-title"
-            class="mt-1 text-2xl font-bold"
+            class="mt-1 text-lg font-bold sm:text-2xl"
           >
             {{ cashDay ? 'Indicadores do caixa' : 'Indicadores do período' }}
           </h2>
@@ -712,7 +742,7 @@ watch(selectedCashDayId, () => {
               class="space-y-4"
             >
               <div
-                v-for="(item, index) in bestSellers"
+                v-for="(item, index) in (showAllBestSellers ? bestSellers : bestSellers.slice(0, 5))"
                 :key="item.name"
                 class="flex items-center gap-3"
               >
@@ -724,6 +754,13 @@ watch(selectedCashDayId, () => {
                   </p>
                 </div>
               </div>
+              <UButton
+                v-if="bestSellers.length > 5"
+                color="neutral"
+                variant="outline"
+                :label="showAllBestSellers ? 'Ver menos' : 'Ver mais'"
+                @click="showAllBestSellers = !showAllBestSellers"
+              />
             </div>
             <p
               v-else
@@ -755,7 +792,7 @@ watch(selectedCashDayId, () => {
               class="space-y-3"
             >
               <div
-                v-for="product in lowStock"
+                v-for="product in (showAllLowStock ? lowStock : lowStock.slice(0, 5))"
                 :key="product.id"
                 class="flex items-center justify-between rounded-lg bg-elevated/60 p-3"
               >
@@ -765,6 +802,13 @@ watch(selectedCashDayId, () => {
                   :label="`${formatQuantity(product.stock_available)} un.`"
                 />
               </div>
+              <UButton
+                v-if="lowStock.length > 5"
+                color="neutral"
+                variant="outline"
+                :label="showAllLowStock ? 'Ver menos' : 'Ver mais'"
+                @click="showAllLowStock = !showAllLowStock"
+              />
             </div>
             <p
               v-else
@@ -793,7 +837,7 @@ watch(selectedCashDayId, () => {
               class="space-y-3"
             >
               <div
-                v-for="batch in expiringBatches"
+                v-for="batch in (showAllExpiringBatches ? expiringBatches : expiringBatches.slice(0, 5))"
                 :key="batch.id"
                 class="flex items-center justify-between gap-3 rounded-lg bg-elevated/60 p-3"
               >
@@ -809,6 +853,13 @@ watch(selectedCashDayId, () => {
                   :label="new Intl.DateTimeFormat('pt-BR').format(new Date(`${batch.expires_on}T00:00:00`))"
                 />
               </div>
+              <UButton
+                v-if="expiringBatches.length > 5"
+                color="neutral"
+                variant="outline"
+                :label="showAllExpiringBatches ? 'Ver menos' : 'Ver mais'"
+                @click="showAllExpiringBatches = !showAllExpiringBatches"
+              />
             </div>
             <p
               v-else
@@ -834,7 +885,7 @@ watch(selectedCashDayId, () => {
             class="space-y-3 md:hidden"
           >
             <article
-              v-for="order in orders"
+              v-for="order in orders.slice(0, 5)"
               :key="order.id"
               class="rounded-xl border border-default p-3"
             >
@@ -860,7 +911,7 @@ watch(selectedCashDayId, () => {
           <UTable
             v-if="orders.length"
             class="hidden md:block"
-            :data="orders"
+            :data="orders.slice(0, 5)"
             :columns="orderColumns"
             :get-row-id="order => order.id"
             caption="Pedidos do período"
@@ -886,13 +937,55 @@ watch(selectedCashDayId, () => {
               <span class="font-semibold">{{ formatMoney(row.original.total_amount) }}</span>
             </template>
           </UTable>
+          <UButton
+            v-if="orders.length > 5"
+            class="mt-4"
+            color="neutral"
+            variant="outline"
+            label="Ver mais"
+            @click="ordersModalOpen = true"
+          />
           <p
-            v-else
+            v-if="!orders.length"
             class="py-8 text-center text-sm text-muted"
           >
             Nenhum pedido encontrado neste período.
           </p>
         </UCard>
+        <UModal
+          v-model:open="ordersModalOpen"
+          title="Pedidos do período"
+          description="Pedidos encontrados no período selecionado."
+          :ui="{ content: 'left-0 top-0 h-dvh max-h-dvh w-screen max-w-none translate-x-0 translate-y-0 rounded-none sm:left-1/2 sm:top-1/2 sm:h-auto sm:max-h-[calc(100dvh-4rem)] sm:w-[calc(100vw-2rem)] sm:max-w-4xl sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-lg', header: 'pr-14 pt-[max(1rem,env(safe-area-inset-top))]', close: 'top-[max(1rem,env(safe-area-inset-top))]', body: 'overflow-y-auto pb-[max(1rem,env(safe-area-inset-bottom))]' }"
+        >
+          <template #body>
+            <div class="space-y-3">
+              <article
+                v-for="order in orders"
+                :key="order.id"
+                class="rounded-xl border border-default p-3"
+              >
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <strong>Pedido {{ displayOrderNumber(order) }}</strong>
+                  <UBadge
+                    :color="statusColors[order.status]"
+                    variant="subtle"
+                    :label="statusLabels[order.status]"
+                  />
+                </div>
+                <p class="mt-1 text-sm text-muted">
+                  {{ formatDateTime(order.created_at) }}
+                </p>
+                <p class="mt-2 text-sm">
+                  {{ order.store_order_items.map(item => `${relationName(item.product) || 'Produto'} × ${formatQuantity(item.quantity)}`).join(', ') }}
+                </p>
+                <p class="mt-2 font-semibold">
+                  {{ formatMoney(order.total_amount) }}
+                </p>
+              </article>
+            </div>
+          </template>
+        </UModal>
       </template>
     </section>
   </div>
