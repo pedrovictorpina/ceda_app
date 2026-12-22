@@ -47,10 +47,15 @@ const highlights = [
               to="/horarios-de-culto"
               size="xl"
               color="neutral"
+              data-glass-appearance="dark"
               :class="appearance === 'ios27' && 'glass-material glass-photo'"
               :variant="appearance === 'classic' ? 'outline' : 'ghost'"
               label="Planejar uma visita"
-            />
+            >
+              <template #leading>
+                <GlassLens />
+              </template>
+            </UButton>
           </div>
         </div>
         <div class="relative">

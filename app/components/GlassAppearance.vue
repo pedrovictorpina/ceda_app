@@ -1,10 +1,12 @@
 <script setup lang="ts">
 const { opacity, allowTransparency } = useGlassAppearance()
 const opacityId = useId()
+const theme = useCedaTheme()
 const appearance = useCedaAppearance()
 const options = [
   { label: 'iOS 27', value: 'ios27', description: 'Liquid Glass, com transparência ajustável.' },
-  { label: 'Padrão', value: 'classic', description: 'Visual anterior do CEDA, sem efeito de vidro.' }
+  { label: 'Padrão', value: 'classic', description: 'Visual anterior do CEDA, sem efeito de vidro.' },
+  { label: 'Essencial', value: 'essencial', description: 'Direto e compacto, com bordas finas e as cores do CEDA.' }
 ]
 </script>
 
@@ -24,14 +26,14 @@ const options = [
         name="i-lucide-sliders-horizontal"
         class="size-5"
       />
-      <GlassLens v-if="appearance === 'ios27'" />
+      <GlassLens />
     </UButton>
     <template #content>
       <h2 class="mb-3 text-lg font-semibold tracking-tight">
         Aparência
       </h2>
       <URadioGroup
-        v-model="appearance"
+        v-model="theme"
         :items="options"
         aria-label="Visual do CEDA"
         class="mb-4"
@@ -44,7 +46,10 @@ const options = [
       </div>
       <template v-else>
         <div class="glass-sample mb-4 flex min-h-20 items-center justify-center rounded-2xl">
-          <span class="glass-material glass-photo relative rounded-full px-4 py-2 text-sm font-semibold">
+          <span
+            data-glass-appearance="dark"
+            class="glass-material glass-photo relative rounded-full px-4 py-2 text-sm font-semibold"
+          >
             Liquid Glass
             <GlassLens />
           </span>

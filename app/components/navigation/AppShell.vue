@@ -121,6 +121,7 @@ watch(() => route.path, (path) => {
       class="fixed left-4 top-2 z-50 -translate-y-20 rounded-xl bg-default p-3 font-semibold focus:translate-y-0 focus-visible:outline-2 focus-visible:outline-primary"
     >Pular para o conteúdo</ULink>
     <header class="glass-material app-mast fixed inset-x-0 top-0 z-40 flex items-center gap-1 px-3">
+      <GlassLens />
       <div class="flex min-w-0 flex-1 items-center gap-3">
         <UButton
           class="hidden md:inline-flex"
