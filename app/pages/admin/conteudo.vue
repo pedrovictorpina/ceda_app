@@ -380,7 +380,7 @@ useCreateFromQuery(openCreate)
       :description="errorMessage || feedback"
     />
 
-    <section class="mt-4 grid grid-cols-3 gap-2 sm:mt-6 sm:gap-4">
+    <section class="essencial-kpis mt-4 grid grid-cols-3 gap-2 sm:mt-6 sm:gap-4">
       <UCard :ui="{ body: 'p-3 sm:p-6' }">
         <UIcon
           name="i-lucide-send"
@@ -464,8 +464,9 @@ useCreateFromQuery(openCreate)
       </div>
       <div
         v-else-if="contentItems.length"
-        class="mt-5 grid gap-4 lg:grid-cols-2"
+        class="essencial-table mt-5 grid gap-4 lg:grid-cols-2 [--columns:11rem_minmax(0,2fr)_minmax(0,2fr)_minmax(0,1.5fr)_7rem]"
       >
+        <ListHead :columns="['Situação', 'Título', 'Conteúdo', 'Data', '']" />
         <UCard
           v-for="item in contentItems"
           :key="item.id"
@@ -485,11 +486,11 @@ useCreateFromQuery(openCreate)
           <h3 class="mt-4 text-lg font-semibold">
             {{ item.title }}
           </h3>
-          <p class="mt-2 line-clamp-3 whitespace-pre-line text-sm leading-6 text-muted">
+          <p class="mt-2 line-clamp-3 whitespace-pre-line text-sm leading-6 text-muted essencial:xl:line-clamp-1">
             {{ item.content }}
           </p>
           <template #footer>
-            <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center justify-between gap-3 essencial:xl:contents">
               <p class="text-xs text-muted">
                 {{ editorialStatus(item) === 'scheduled' ? `Programada para ${formatDate(item.publish_at)}` : `Atualizada em ${formatDate(item.updated_at)}` }}
               </p>

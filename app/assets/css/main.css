@@ -7,6 +7,7 @@
 
 @custom-variant classic (&:where(html[data-ceda-appearance="classic"] *));
 @custom-variant apple (&:where(html:not([data-ceda-appearance="classic"]) *));
+@custom-variant essencial (&:where(html[data-ceda-theme="essencial"] *));
 
 @theme static {
   --font-sans: -apple-system, BlinkMacSystemFont, Inter, "Segoe UI", system-ui, sans-serif;

@@ -111,7 +111,7 @@ onMounted(loadPrayers)
 
     <div
       v-if="requests.length"
-      class="space-y-4"
+      class="essencial-list space-y-4"
     >
       <UCard
         v-for="item in requests"

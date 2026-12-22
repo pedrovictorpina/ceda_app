@@ -112,7 +112,7 @@ onMounted(() => {
 
     <ul
       v-else-if="people.length"
-      class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
+      class="essencial-list grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
       :class="{ 'opacity-60': loading }"
       :aria-busy="loading"
     >

@@ -16,7 +16,7 @@ function productName(product: { name: string } | { name: string }[] | null) {
 </script>
 
 <template>
-  <div class="space-y-2">
+  <div class="essencial-list space-y-2">
     <div
       v-for="batch in batches"
       :key="batch.id"

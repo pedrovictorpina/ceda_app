@@ -434,7 +434,7 @@ onUnmounted(() => {
     </div>
     <div
       v-else-if="canManageInventory"
-      class="mt-5 grid grid-cols-3 gap-2"
+      class="essencial-kpis mt-5 grid grid-cols-3 gap-2"
     >
       <UCard :ui="{ body: 'p-3 sm:p-4' }">
         <p class="text-xs text-muted">
@@ -670,8 +670,9 @@ onUnmounted(() => {
       </div>
       <div
         v-else
-        class="mt-5 grid grid-cols-2 gap-2 sm:gap-4 xl:grid-cols-3"
+        class="essencial-table mt-5 grid grid-cols-2 gap-2 sm:gap-4 xl:grid-cols-3 [--columns:3rem_minmax(0,2fr)_minmax(0,1fr)_7rem_6rem]"
       >
+        <ListHead :columns="['', 'Produto', 'Situação', 'Disponível', '']" />
         <UCard
           v-for="product in visibleProducts"
           :key="product.id"
@@ -683,19 +684,19 @@ onUnmounted(() => {
             type="button"
             color="neutral"
             variant="ghost"
-            class="focus-ring mb-2 w-full rounded-lg p-0"
+            class="focus-ring mb-2 w-full rounded-lg p-0 essencial:xl:mb-0 essencial:xl:px-0"
             :aria-label="`Ampliar foto de ${product.name}`"
             @click="previewProduct = product"
           >
             <img
               :src="productImageUrl(product.image_path)"
               :alt="product.name"
-              class="h-20 w-full rounded-lg object-cover sm:h-32"
+              class="h-20 w-full rounded-lg object-cover sm:h-32 essencial:xl:size-10"
               loading="lazy"
             >
           </UButton>
-          <div class="flex flex-wrap items-start justify-between gap-2">
-            <div class="min-w-0">
+          <div class="flex flex-wrap items-start justify-between gap-2 essencial:xl:contents">
+            <div class="min-w-0 essencial:xl:col-start-2">
               <p class="break-words text-sm font-semibold leading-snug">
                 {{ product.name }}
               </p><p class="mt-1 text-xs text-muted sm:text-sm">
@@ -707,9 +708,9 @@ onUnmounted(() => {
               :label="product.stock_available <= 5 ? 'Baixo' : 'Em dia'"
             />
           </div>
-          <div class="mt-3 flex items-end justify-between">
+          <div class="mt-3 flex items-end justify-between essencial:xl:col-start-4 essencial:xl:justify-end">
             <div>
-              <p class="text-xs font-medium uppercase tracking-wide text-muted">
+              <p class="text-xs font-medium uppercase tracking-wide text-muted essencial:xl:sr-only">
                 Disponível
               </p><p
                 class="mt-1 text-xl font-bold"
@@ -719,7 +720,7 @@ onUnmounted(() => {
               </p>
             </div>
           </div>
-          <div class="mt-2 flex items-center justify-end gap-2 border-t border-default pt-2">
+          <div class="mt-2 flex items-center justify-end gap-2 border-t border-default pt-2 essencial:border-t-0 essencial:xl:pt-0">
             <UButton
               size="sm"
               color="neutral"
@@ -745,7 +746,7 @@ onUnmounted(() => {
           </div>
           <div
             v-if="deletingProductId === product.id"
-            class="mt-4 rounded-xl border border-error/40 bg-error/5 p-3"
+            class="mt-4 rounded-xl border border-error/40 bg-error/5 p-3 essencial:xl:col-span-full essencial:xl:my-2"
           >
             <p class="text-sm font-semibold">
               Excluir {{ product.name }} da loja?
@@ -773,7 +774,7 @@ onUnmounted(() => {
         </UCard>
         <UCard
           v-if="!activeProducts.length"
-          class="col-span-2 xl:col-span-3"
+          class="col-span-2 xl:col-span-3 essencial:xl:block"
         >
           <div class="flex flex-col items-center py-7 text-center">
             <div class="grid size-12 place-items-center rounded-full bg-muted">
@@ -1085,7 +1086,7 @@ onUnmounted(() => {
         <p class="mt-1 text-sm text-muted">
           Estes itens estão fora da loja e da visão do estoque. Restaure um produto para voltar a exibi-lo.
         </p>
-        <div class="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <div class="essencial-list mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           <UCard
             v-for="product in excludedProducts"
             :key="product.id"

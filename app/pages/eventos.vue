@@ -201,7 +201,7 @@ onMounted(() => {
         </UFormField>
       </div>
       <section
-        class="space-y-4"
+        class="essencial-list space-y-4"
         aria-live="polite"
         aria-label="Encontros encontrados"
       >
@@ -233,7 +233,7 @@ onMounted(() => {
                 {{ event.description }}
               </p>
             </div>
-            <div class="flex shrink-0 flex-col gap-2 lg:w-56">
+            <div class="flex shrink-0 flex-col gap-2 lg:w-56 essencial:lg:w-64">
               <UButton
                 color="neutral"
                 variant="outline"

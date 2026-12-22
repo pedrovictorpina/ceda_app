@@ -383,7 +383,7 @@ onMounted(loadPeople)
       </div>
       <div
         v-else-if="pendingRequests.length"
-        class="mt-5 grid gap-4 lg:grid-cols-2"
+        class="essencial-list mt-5 grid gap-4 lg:grid-cols-2"
       >
         <UCard
           v-for="request in pendingRequests"
@@ -551,13 +551,14 @@ onMounted(loadPeople)
       </div>
       <div
         v-else-if="filteredMembers.length"
-        class="mt-4 space-y-2"
+        class="essencial-table mt-4 space-y-2 [--columns:2.5rem_minmax(0,2fr)_minmax(0,2fr)_8rem_13rem]"
       >
+        <ListHead :columns="['', 'Pessoa', 'Permissões', 'Cadastro', '']" />
         <UCard
           v-for="member in paginatedMembers"
           :key="member.id"
         >
-          <div class="flex flex-wrap items-center gap-3">
+          <div class="flex flex-wrap items-center gap-3 essencial:xl:contents">
             <UAvatar
               :src="avatarUrl(member.avatar_path)"
               :alt="member.full_name"
@@ -588,7 +589,7 @@ onMounted(loadPeople)
               />
             </div>
             <p class="mr-auto text-xs text-muted">
-              Cadastro em {{ formatDate(member.created_at) }}
+              <span class="essencial:xl:hidden">Cadastro em</span> {{ formatDate(member.created_at) }}
             </p>
             <div class="flex w-full flex-wrap justify-end gap-2">
               <UButton
@@ -617,7 +618,7 @@ onMounted(loadPeople)
           <div
             v-if="canManageRoles && expandedMemberId === member.id"
             :id="`member-roles-${member.id}`"
-            class="mt-4 border-t border-default pt-4"
+            class="mt-4 border-t border-default pt-4 essencial:xl:col-span-full essencial:xl:my-2"
           >
             <p class="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-muted">
               Gerenciar permissões

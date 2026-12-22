@@ -92,7 +92,7 @@ async function removeLeadership(member: CellMember) {
       />
     </UForm>
 
-    <ul class="mt-4 space-y-2">
+    <ul class="essencial-list mt-4 space-y-2">
       <li
         v-for="member in detail.members"
         :key="member.userId"
