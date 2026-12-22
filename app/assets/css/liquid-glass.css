@@ -17,13 +17,13 @@
   --app-scrollbar-thumb-hover: var(--ui-text-muted);
 }
 html.dark {
-  --app-paper: #191918;
-  --ui-bg: #252523;
-  --ui-bg-muted: #2a2a28;
-  --ui-bg-elevated: #32322f;
-  --ui-border: #42423e;
-  --glass-rgb: 38 38 36;
-  --glass-edge: rgb(255 255 255 / .22);
+  --app-paper: #000;
+  --ui-bg: #0b0b0b;
+  --ui-bg-muted: #121212;
+  --ui-bg-elevated: #1b1b1b;
+  --ui-border: #2b2b2b;
+  --glass-rgb: 10 10 10;
+  --glass-edge: rgb(255 255 255 / .16);
   --card-shadow: 0 3px 16px rgb(0 0 0 / .12);
 }
 .app-canvas { background: var(--app-paper); min-height: 100dvh; }

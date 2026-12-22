@@ -44,7 +44,7 @@ async function retrySession() {
 const colorMode = useColorMode()
 const appearance = useCedaAppearance()
 useHead({
-  meta: [{ name: 'theme-color', content: () => appearance.value === 'classic' ? '#f97316' : colorMode.value === 'dark' ? '#191918' : '#f7f6f3' }],
+  meta: [{ name: 'theme-color', content: () => appearance.value === 'classic' ? '#f97316' : colorMode.value === 'dark' ? '#000000' : '#f7f6f3' }],
   htmlAttrs: { 'lang': 'pt-BR', 'data-ceda-appearance': () => appearance.value },
   link: [
     { rel: 'icon', type: 'image/png', sizes: '192x192', href: '/icons/ceda-192.png' },
