@@ -67,8 +67,8 @@ html[data-ceda-theme="essencial"] .app-rail {
   --ui-border-accented: var(--color-orange-800);
   color: var(--ui-text);
 }
-html[data-ceda-theme="essencial"] table:not([role="grid"]) { font-size: .8125rem; }
-html[data-ceda-theme="essencial"] table:not([role="grid"]) thead th {
+html[data-ceda-theme="essencial"] table:not([data-slot="grid"]) { font-size: .8125rem; }
+html[data-ceda-theme="essencial"] table:not([data-slot="grid"]) thead th {
   background: var(--ui-bg-elevated);
   color: var(--ui-text-highlighted);
   font-size: .8125rem;
