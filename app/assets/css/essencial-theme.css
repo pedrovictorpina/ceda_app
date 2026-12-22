@@ -1,0 +1,75 @@
+html[data-ceda-theme="essencial"] {
+  --radius-lg: 6px;
+  --radius-xl: 8px;
+  --radius-2xl: 12px;
+  --radius-3xl: 12px;
+  --ui-text-highlighted: var(--color-brand-950);
+  --ui-text: var(--color-stone-900);
+  --ui-text-muted: var(--color-stone-600);
+  --ui-bg-muted: var(--color-stone-50);
+  --ui-bg-elevated: var(--color-stone-100);
+  --ui-border: var(--color-stone-200);
+  --ui-border-accented: var(--color-stone-400);
+  --app-raised: #fff;
+  --app-pop-shadow: 0 14px 48px rgb(67 20 7 / .16);
+  --app-scrollbar-track: transparent;
+  --app-scrollbar-thumb: var(--color-stone-400);
+  --app-scrollbar-thumb-hover: var(--color-stone-500);
+}
+html[data-ceda-theme="essencial"].dark {
+  --ui-text-highlighted: var(--color-brand-50);
+  --ui-text: var(--color-stone-200);
+  --ui-text-muted: var(--color-stone-400);
+  --ui-bg: #1a1412;
+  --ui-bg-muted: #231b18;
+  --ui-bg-elevated: #2f2521;
+  --ui-border: #40332d;
+  --ui-border-accented: #7d6a61;
+  --app-raised: #241c19;
+  --app-pop-shadow: 0 14px 48px rgb(0 0 0 / .5);
+}
+html[data-ceda-theme="essencial"] .app-canvas {
+  font-variant-numeric: tabular-nums;
+}
+html[data-ceda-theme="essencial"] .app-content {
+  --text-4xl: 1.75rem;
+  --text-3xl: 1.5rem;
+  --text-2xl: 1.25rem;
+  --text-xl: 1.125rem;
+}
+html[data-ceda-theme="essencial"] :is(h1, h2, h3) {
+  color: var(--ui-text-highlighted);
+  font-weight: 700;
+}
+html[data-ceda-theme="essencial"] .bg-primary :is(h1, h2, h3) { color: inherit; }
+html[data-ceda-theme="essencial"] .glass-action { font-weight: 500; }
+html[data-ceda-theme="essencial"] [class*="shadow-"]:not(.glass-panel) { --tw-shadow: 0 0 #0000; }
+html[data-ceda-theme="essencial"] .glass-panel {
+  --ui-bg: var(--app-raised);
+  box-shadow: 0 0 0 1px var(--ui-border), var(--app-pop-shadow);
+}
+html[data-ceda-theme="essencial"] .app-rail {
+  --ui-primary: var(--color-orange-400);
+  --ui-bg: var(--color-brand-950);
+  --ui-bg-elevated: var(--color-orange-900);
+  --ui-text-highlighted: #fff;
+  --ui-text-toned: var(--color-orange-100);
+  --ui-text-muted: var(--color-orange-200);
+  --ui-text-dimmed: var(--color-orange-200);
+  --ui-text: var(--color-orange-100);
+  --ui-border: var(--color-orange-900);
+  --ui-border-accented: var(--color-orange-800);
+  color: var(--ui-text);
+}
+html[data-ceda-theme="essencial"] table { font-size: .8125rem; }
+html[data-ceda-theme="essencial"] thead th {
+  background: var(--ui-bg-elevated);
+  color: var(--ui-text-highlighted);
+  font-size: .8125rem;
+  font-weight: 500;
+}
+html[data-ceda-theme="essencial"] [role="tablist"] {
+  border-bottom: 1px solid var(--ui-border);
+  border-radius: 0;
+  background: transparent;
+}

@@ -42,10 +42,11 @@ async function retrySession() {
 }
 
 const colorMode = useColorMode()
+const theme = useCedaTheme()
 const appearance = useCedaAppearance()
 useHead({
   meta: [{ name: 'theme-color', content: () => appearance.value === 'classic' ? '#f97316' : colorMode.value === 'dark' ? '#000000' : '#f7f6f3' }],
-  htmlAttrs: { 'lang': 'pt-BR', 'data-ceda-appearance': () => appearance.value },
+  htmlAttrs: { 'lang': 'pt-BR', 'data-ceda-appearance': () => appearance.value, 'data-ceda-theme': () => theme.value },
   link: [
     { rel: 'icon', type: 'image/png', sizes: '192x192', href: '/icons/ceda-192.png' },
     { rel: 'apple-touch-icon', type: 'image/png', sizes: '180x180', href: '/icons/ceda-apple-180.png' }

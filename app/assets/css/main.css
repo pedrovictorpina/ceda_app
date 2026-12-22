@@ -2,6 +2,7 @@
 @import "@nuxt/ui";
 @import "./liquid-glass.css";
 @import "./classic-appearance.css";
+@import "./essencial-theme.css";
 
 @custom-variant classic (&:where(html[data-ceda-appearance="classic"] *));
 @custom-variant apple (&:where(html:not([data-ceda-appearance="classic"]) *));

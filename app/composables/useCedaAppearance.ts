@@ -1,20 +1,25 @@
-import { normalizeCedaAppearance } from '~/utils/cedaAppearance'
-import type { CedaAppearance } from '~/utils/cedaAppearance'
+import { normalizeCedaTheme } from '~/utils/cedaAppearance'
+import type { CedaAppearance, CedaTheme } from '~/utils/cedaAppearance'
 
-export function useCedaAppearance() {
-  const saved = useCookie<CedaAppearance>('ceda-appearance', {
+export function useCedaTheme() {
+  const saved = useCookie<CedaTheme>('ceda-appearance', {
     default: () => 'ios27',
     maxAge: 365 * 24 * 60 * 60,
     path: '/',
     sameSite: 'lax'
   })
-  const appearance = useState<CedaAppearance>('ceda:appearance', () => normalizeCedaAppearance(saved.value))
-  return computed<CedaAppearance>({
-    get: () => appearance.value,
+  const theme = useState<CedaTheme>('ceda:appearance', () => normalizeCedaTheme(saved.value))
+  return computed<CedaTheme>({
+    get: () => theme.value,
     set: (value) => {
-      const next = normalizeCedaAppearance(value)
-      appearance.value = next
+      const next = normalizeCedaTheme(value)
+      theme.value = next
       saved.value = next
     }
   })
+}
+
+export function useCedaAppearance() {
+  const theme = useCedaTheme()
+  return computed<CedaAppearance>(() => theme.value === 'ios27' ? 'ios27' : 'classic')
 }
