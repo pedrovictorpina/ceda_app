@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest'
-import { buildRegistrationInvitationUrl, invitationDescription, isInvitationExpired, isRegistrationInvitation } from '../app/utils/invitations'
+import { buildPersonalRegistrationUrl, buildRegistrationInvitationUrl, invitationDescription, isInvitationExpired, isRegistrationInvitation, personalRegistrationToken } from '../app/utils/invitations'
 
 describe('registration invitations', () => {
+  it('keeps the personal token in the fragment, outside server logs', () => {
+    const token = 'aB_-'.repeat(10) + 'xyz'
+    const url = new URL(buildPersonalRegistrationUrl(token))
+    expect(url.search).toBe('')
+    expect(personalRegistrationToken(url.hash)).toBe(token)
+    expect(personalRegistrationToken('#completar-curto')).toBe('')
+  })
+
   it('builds a fixed production registration invitation link without personal data', () => {
     expect(buildRegistrationInvitationUrl()).toBe('https://ceda-app-beige.vercel.app/cadastro?convite=ceda')
   })

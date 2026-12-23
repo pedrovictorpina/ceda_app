@@ -11,6 +11,14 @@ export function buildRegistrationInvitationUrl(source: InvitationSource = 'gener
   return url.toString()
 }
 
+export function buildPersonalRegistrationUrl(token: string) {
+  return `${INVITATION_PRODUCTION_ORIGIN}/cadastro#completar-${token}`
+}
+
+export function personalRegistrationToken(hash: string) {
+  return /^#completar-([\w-]{43})$/.exec(hash)?.[1] || ''
+}
+
 export function isRegistrationInvitation(query: Record<string, unknown>) {
   return query.convite === INVITATION_CODE
 }

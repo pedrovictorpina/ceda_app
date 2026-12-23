@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0 — 2026-12-23
+
+- A gestão inicia o cadastro de alguém e envia um link pessoal, de uso único e válido por 7 dias, para a pessoa completar os dados e criar a senha. Ela já entra aprovada.
+- Em Minha família, o convite passa a ser pessoal e já abre com os dados preenchidos; esse cadastro espera a aprovação da gestão.
+- Perfil permite trocar o e-mail de acesso, com a senha atual. A gestão troca na hora; os membros confirmam pelo e-mail novo.
+- Depende da migração `20261223230000_member_drafts.sql`. Sem ela, o convite da família continua usando o link geral.
+
 ## 0.5.0 — 2026-12-23
 
 - Página inicial com a frase da igreja, "Onde a Fé se torna Amor", e o Culto de Celebração aos domingos, às 19h, mesmo sem programação publicada.

@@ -1,6 +1,7 @@
 <script setup lang="ts">
+import { accountApi, accountApiError } from '~/utils/accountApi'
 import { validateAuthEmail } from '~/utils/authFlow'
-import { buildRegistrationInvitationUrl, INVITATION_PRODUCTION_ORIGIN, invitationDescription } from '~/utils/invitations'
+import { buildPersonalRegistrationUrl, buildRegistrationInvitationUrl, INVITATION_PRODUCTION_ORIGIN, invitationDescription } from '~/utils/invitations'
 
 const emit = defineEmits<{ created: [] }>()
 const toast = useToast()
@@ -15,13 +16,16 @@ const formOpen = ref(false)
 const saving = ref(false)
 const errorMessage = ref('')
 const access = ref('')
+const draft = ref(false)
 const form = reactive({ fullName: '', email: '', phone: '' })
 const items = [
-  { label: 'Cadastrar membro', icon: 'i-lucide-user-round-plus', onSelect: openForm },
+  { label: 'Cadastrar membro', icon: 'i-lucide-user-round-plus', onSelect: () => openForm() },
+  { label: 'Iniciar cadastro e enviar link', icon: 'i-lucide-send', onSelect: () => openForm(true) },
   { label: 'Convidar por link', icon: 'i-lucide-link', onSelect: openInvite }
 ]
 
-function openForm() {
+function openForm(asDraft = false) {
+  draft.value = asDraft
   Object.assign(form, { fullName: '', email: '', phone: '' })
   access.value = ''
   errorMessage.value = ''
@@ -51,21 +55,20 @@ async function share(data: ShareData) {
 
 async function save() {
   if (saving.value) return
-  errorMessage.value = form.fullName.trim().length < 2 ? 'Informe o nome completo.' : validateAuthEmail(form.email) || ''
+  errorMessage.value = form.fullName.trim().length < 2 ? 'Informe o nome completo.' : (!draft.value || form.email.trim()) ? validateAuthEmail(form.email) || '' : ''
   if (errorMessage.value) return
   saving.value = true
   try {
-    const { $supabase } = useNuxtApp()
-    const session = (await $supabase?.auth.getSession())?.data.session
-    const { email, password } = await $fetch('/api/admin/members', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${session?.access_token}` },
-      body: form
-    })
+    if (draft.value) {
+      const { token } = await accountApi<{ token: string }>('/api/drafts', form)
+      access.value = `${form.fullName.trim()}, seu cadastro no app CEDA já foi iniciado. Complete seus dados e crie sua senha:\n${buildPersonalRegistrationUrl(token)}\nO link é pessoal, vale por 7 dias e só funciona uma vez.`
+      return
+    }
+    const { email, password } = await accountApi<{ email: string, password: string }>('/api/admin/members', form)
     access.value = `Seu acesso ao app CEDA:\n${INVITATION_PRODUCTION_ORIGIN}/entrar\nE-mail: ${email}\nSenha provisória: ${password}\nTroque a senha em Perfil depois de entrar.`
     emit('created')
   } catch (error) {
-    errorMessage.value = (error as { data?: { statusMessage?: string } }).data?.statusMessage || 'Não foi possível cadastrar. Confira a conexão e tente novamente.'
+    errorMessage.value = accountApiError(error, 'Não foi possível cadastrar. Confira a conexão e tente novamente.')
   } finally {
     saving.value = false
   }
@@ -88,8 +91,8 @@ async function save() {
 
     <UModal
       v-model:open="formOpen"
-      title="Cadastrar membro"
-      :description="access ? 'Envie os dados de acesso agora: a senha não será mostrada de novo.' : 'A conta já entra aprovada, com uma senha provisória.'"
+      :title="draft ? 'Iniciar cadastro' : 'Cadastrar membro'"
+      :description="access ? 'Envie agora: esta mensagem não será mostrada de novo.' : draft ? 'Preencha o que souber. A pessoa completa o resto pelo link e já entra aprovada.' : 'A conta já entra aprovada, com uma senha provisória.'"
       :dismissible="!saving && !access"
     >
       <template #body>
@@ -124,8 +127,8 @@ async function save() {
             />
           </UFormField>
           <UFormField
-            label="E-mail"
-            required
+            :label="draft ? 'E-mail (opcional)' : 'E-mail'"
+            :required="!draft"
           >
             <UInput
               v-model="form.email"
@@ -164,7 +167,7 @@ async function save() {
             v-else
             type="submit"
             form="new-member"
-            label="Cadastrar"
+            :label="draft ? 'Gerar link' : 'Cadastrar'"
             :loading="saving"
           />
         </div>

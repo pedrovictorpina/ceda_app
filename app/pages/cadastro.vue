@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { validateRegistration, type RegistrationErrors, type RegistrationInput } from '~/utils/registration'
 import { MIN_BIRTH_DATE, todayInTimeZone } from '~/utils/birthdays'
-import { invitationDescription, isInvitationExpired, isRegistrationInvitation } from '~/utils/invitations'
+import { invitationDescription, isInvitationExpired, isRegistrationInvitation, personalRegistrationToken } from '~/utils/invitations'
+import { accountApi, accountApiError } from '~/utils/accountApi'
 import { authErrorMessage, authFlowLink, safeAuthReturnTo } from '~/utils/authFlow'
 
 definePageMeta({ layout: 'public' })
@@ -29,10 +30,22 @@ const emailConfirmationRequired = ref(false)
 const invitationSource = computed(() => route.query.origem === 'familia' ? 'family' : 'general')
 const hasInvitation = computed(() => isRegistrationInvitation(route.query))
 const invitationExpired = ref(isInvitationExpired(route.query))
+const personalToken = ref('')
+onMounted(async () => {
+  personalToken.value = personalRegistrationToken(route.hash)
+  if (!personalToken.value) return
+  pending.value = true
+  try {
+    Object.assign(form, await accountApi<Partial<RegistrationInput>>('/api/drafts/complete', { token: personalToken.value }))
+  } catch (error) {
+    if ((error as { statusCode?: number }).statusCode === 410) invitationExpired.value = true
+    else feedback.value = { color: 'error', title: 'Não foi possível abrir seu cadastro', description: 'Confira a conexão e abra o link novamente.' }
+  } finally { pending.value = false }
+})
 const destination = computed(() => safeAuthReturnTo(route.query.next))
 
 async function submit() {
-  invitationExpired.value = isInvitationExpired(route.query)
+  if (!personalToken.value) invitationExpired.value = isInvitationExpired(route.query)
   if (pending.value || invitationExpired.value) return
   errors.value = validateRegistration(form)
   feedback.value = null
@@ -44,6 +57,12 @@ async function submit() {
 
   pending.value = true
   try {
+    if (personalToken.value) {
+      await accountApi('/api/drafts/complete', { token: personalToken.value, form })
+      await auth.signIn(form.email, form.password)
+      await navigateTo(auth.approvalPending ? '/entrar' : '/inicio')
+      return
+    }
     const result = await auth.signUp(form, destination.value)
     emailConfirmationRequired.value = result.requiresEmailConfirmation
     feedback.value = result.requiresEmailConfirmation
@@ -53,7 +72,7 @@ async function submit() {
     form.passwordConfirmation = ''
     if (!result.requiresEmailConfirmation) await navigateTo(auth.approvalPending ? '/entrar' : destination.value)
   } catch (error) {
-    feedback.value = { color: 'error', title: 'Não foi possível criar o cadastro', description: authErrorMessage(error, 'signUp') }
+    feedback.value = { color: 'error', title: 'Não foi possível criar o cadastro', description: accountApiError(error, authErrorMessage(error, 'signUp')) }
   } finally {
     pending.value = false
   }
@@ -92,7 +111,7 @@ async function submit() {
         v-if="invitationExpired"
         color="warning"
         icon="i-lucide-clock-alert"
-        title="Este convite expirou"
+        :title="personalToken ? 'Este link expirou ou já foi usado' : 'Este convite expirou'"
         description="Peça um novo link a quem convidou você."
       />
       <div
@@ -136,7 +155,15 @@ async function submit() {
           description="Você pode conhecer a igreja e consultar os contatos sem criar uma conta. Tente novamente mais tarde."
         />
         <UAlert
-          v-if="hasInvitation"
+          v-if="personalToken"
+          color="primary"
+          variant="subtle"
+          icon="i-lucide-heart-handshake"
+          title="Seu cadastro já foi iniciado"
+          description="Confira os dados, complete o que falta e crie sua senha."
+        />
+        <UAlert
+          v-else-if="hasInvitation"
           color="primary"
           variant="subtle"
           icon="i-lucide-heart-handshake"
