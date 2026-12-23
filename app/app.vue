@@ -49,7 +49,7 @@ useHead({
   htmlAttrs: { 'lang': 'pt-BR', 'data-ceda-appearance': () => appearance.value, 'data-ceda-theme': () => theme.value, 'data-glass-appearance': () => colorMode.value },
   link: [
     { rel: 'manifest', href: '/manifest.webmanifest' },
-    { rel: 'icon', type: 'image/png', sizes: '192x192', href: '/icons/ceda-192.png' },
+    { rel: 'icon', type: 'image/png', sizes: '96x96', href: '/icons/ceda-tab-96.png' },
     { rel: 'apple-touch-icon', type: 'image/png', sizes: '180x180', href: '/icons/ceda-apple-180.png' }
   ]
 })

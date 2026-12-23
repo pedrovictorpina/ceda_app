@@ -125,6 +125,7 @@ async function cancelVisit() {
         class="min-h-11"
       />
     </div>
+    <CellsBreakNotice />
 
     <div
       v-if="booting"

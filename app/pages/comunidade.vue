@@ -1,9 +1,14 @@
 <script setup lang="ts">
+import { canManageChurch } from '~/utils/authorization'
+
 definePageMeta({ middleware: 'auth' })
 useSeoMeta({ title: 'Grupos e ministérios' })
 type MembershipStatus = 'pending' | 'approved' | 'rejected' | 'invited'
 interface Group { id: string, name: string, description: string | null, visibility: 'members' | 'private' }
 const auth = useAuthStore()
+const manager = computed(() => canManageChurch(auth.profile))
+const formOpen = ref(false)
+const editing = ref<Group>()
 const query = ref('')
 const groups = ref<Group[]>([])
 const memberships = ref<Record<string, MembershipStatus>>({})
@@ -15,6 +20,11 @@ let sessionVersion = 0
 let loadVersion = 0
 const current = (userId: string | undefined, version: number) => Boolean(userId) && auth.profile?.id === userId && sessionVersion === version
 const filteredGroups = computed(() => groups.value.filter(group => `${group.name} ${group.description || ''}`.toLocaleLowerCase('pt-BR').includes(query.value.trim().toLocaleLowerCase('pt-BR'))))
+
+function openForm(group?: Group) {
+  editing.value = group
+  formOpen.value = true
+}
 
 async function loadGroups() {
   if (busyId.value) return
@@ -123,7 +133,20 @@ onMounted(loadGroups)
         :disabled="Boolean(busyId)"
         @click="loadGroups"
       />
+      <UButton
+        v-if="manager"
+        icon="i-lucide-plus"
+        label="Novo grupo"
+        class="hide-while-typing max-md:fixed max-md:bottom-(--app-action-bottom) max-md:right-[max(1rem,env(safe-area-inset-right))] max-md:z-30 max-md:min-h-14 max-md:rounded-full max-md:px-5 max-md:shadow-xl"
+        @click="openForm()"
+      />
     </div>
+    <CommunityForm
+      v-if="manager"
+      v-model:open="formOpen"
+      :group="editing"
+      @saved="loadGroups"
+    />
     <UAlert
       v-if="errorMessage"
       class="mb-5"
@@ -173,6 +196,15 @@ onMounted(loadGroups)
               {{ group.description }}
             </p>
           </div>
+          <UButton
+            v-if="manager"
+            class="ml-auto"
+            color="neutral"
+            variant="ghost"
+            icon="i-lucide-pencil"
+            :aria-label="`Editar ${group.name}`"
+            @click="openForm(group)"
+          />
         </div>
         <template #footer>
           <div class="space-y-3">

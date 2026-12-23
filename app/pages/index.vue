@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { formatAgendaDate } from '~/utils/churchAgenda'
+import { CHURCH_SERVICE, CHURCH_SLOGAN } from '~/utils/officialContact'
 
 definePageMeta({ layout: 'public' })
 useSeoMeta({ title: 'Bem-vindo', description: 'Uma base digital para viver comunidade, agenda e cuidado.' })
 const { events, loading, errorMessage, load } = useChurchAgenda(true)
 const nextService = computed(() => events.value[0])
 onMounted(() => load())
+const { address } = useOfficialLinks()
 const appearance = useCedaAppearance()
 
 const highlights = [
@@ -23,9 +25,9 @@ const highlights = [
         walkers
       />
       <div class="relative mx-auto max-w-6xl px-4 pt-8 lg:pt-16">
-        <UBadge label="Bem-vindo à CEDA" />
+        <UBadge label="Sejam bem-vindos!" />
         <h1 class="mt-5 max-w-xl text-4xl font-black tracking-tight text-highlighted sm:text-6xl">
-          Comunidade que caminha junta.
+          {{ CHURCH_SLOGAN }}
         </h1>
         <p class="mt-4 max-w-md text-base text-default sm:text-lg">
           Mensagens, grupos, eventos e cuidado em um ambiente simples para membros e equipes.
@@ -55,7 +57,7 @@ const highlights = [
     <section class="mx-auto max-w-6xl px-4 pt-8">
       <UCard>
         <div class="p-2 sm:p-4">
-          <UBadge label="Próximo culto publicado" />
+          <UBadge label="Próximo culto" />
           <div class="mt-8 flex">
             <UIcon
               name="i-lucide-church"
@@ -97,10 +99,10 @@ const highlights = [
             class="mt-5"
           >
             <h2 class="text-2xl font-bold">
-              Vamos ajudar você a planejar sua visita
+              {{ CHURCH_SERVICE }}
             </h2>
             <p class="mt-3 text-muted">
-              Ainda não há um próximo culto publicado. Fale com a equipe para confirmar dia, horário e local.
+              {{ address }}
             </p>
             <UButton
               class="mt-5"

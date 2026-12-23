@@ -54,6 +54,7 @@ async function createCell(payload: { details: CellDetailsFormValue, leaderEmails
       description="Encontre uma célula perto de você, conheça os líderes e acompanhe comunicados e enquetes da sua."
       icon="i-lucide-house-heart"
     />
+    <CellsBreakNotice />
 
     <UAlert
       v-if="cellStore.demoMode"

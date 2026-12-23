@@ -171,6 +171,8 @@ export function firstLeaderWithWhatsapp(leaders: readonly CellLeaderProfile[]): 
   return leaders.find(leader => Boolean(leader.whatsapp))
 }
 
+export const CELLS_RETURN_DATE = '2027-02-11'
+
 export type VisitFormErrors = Partial<Record<keyof CellVisitFormValue, string>>
 
 export function addDays(dateKey: string, days: number): string {
@@ -179,13 +181,13 @@ export function addDays(dateKey: string, days: number): string {
   return date.toISOString().slice(0, 10)
 }
 
-export function validateVisitForm(input: CellVisitFormValue, todayKey: string): VisitFormErrors {
+export function validateVisitForm(input: CellVisitFormValue, todayKey: string, minKey = todayKey): VisitFormErrors {
   const errors: VisitFormErrors = {}
   if (input.message.trim().length > VISIT_MESSAGE_MAX) errors.message = `Use até ${VISIT_MESSAGE_MAX} caracteres.`
   if (input.preferredDate) {
     const valid = /^\d{4}-\d{2}-\d{2}$/.test(input.preferredDate)
-    if (!valid || input.preferredDate < todayKey || input.preferredDate > addDays(todayKey, VISIT_MAX_DAYS_AHEAD)) {
-      errors.preferredDate = 'Escolha uma data a partir de hoje e em até 6 meses.'
+    if (!valid || input.preferredDate < minKey || input.preferredDate > addDays(todayKey, VISIT_MAX_DAYS_AHEAD)) {
+      errors.preferredDate = `Escolha uma data a partir de ${minKey === todayKey ? 'hoje' : formatDateKey(minKey)} e em até 6 meses.`
     }
   }
   return errors

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { CHURCH_LINKS_URL, ministryChannels } from '~/utils/officialContact'
+
 definePageMeta({ middleware: 'auth' })
 useSeoMeta({ title: 'Social e transmissões' })
 const { website, instagram, youtube } = useOfficialLinks()
@@ -62,12 +64,70 @@ const { website, instagram, youtube } = useOfficialLinks()
         </h2><p class="mt-1 text-sm text-muted">
           Canal oficial da CEDA para transmissões e vídeos publicados.
         </p><template #footer>
-          <UButton
-            :to="youtube"
-            target="_blank"
-            rel="noopener noreferrer"
-            label="Abrir YouTube"
-          />
+          <div class="flex flex-wrap gap-2">
+            <UButton
+              :to="youtube"
+              target="_blank"
+              rel="noopener noreferrer"
+              label="Abrir YouTube"
+            />
+            <UButton
+              to="https://www.youtube.com/watch?v=C332P4VDq-c"
+              target="_blank"
+              rel="noopener noreferrer"
+              color="neutral"
+              variant="outline"
+              label="Rever Culto de Natal"
+            />
+          </div>
+        </template>
+      </UCard>
+    </div>
+    <div class="mb-4 mt-8 flex flex-wrap items-center justify-between gap-3">
+      <h2 class="text-xl font-semibold">
+        Perfis dos ministérios
+      </h2>
+      <UButton
+        :to="CHURCH_LINKS_URL"
+        target="_blank"
+        rel="noopener noreferrer"
+        color="neutral"
+        variant="outline"
+        icon="i-lucide-link"
+        label="Todos os links da igreja"
+      />
+    </div>
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <UCard
+        v-for="channel in ministryChannels"
+        :key="channel.handle"
+      >
+        <UIcon
+          :name="channel.icon"
+          class="size-7 text-primary"
+        />
+        <h3 class="mt-3 font-semibold">
+          {{ channel.name }}
+        </h3>
+        <p class="mt-1 text-sm text-muted">
+          {{ channel.description }}
+        </p>
+        <template #footer>
+          <div class="flex flex-wrap gap-2">
+            <UButton
+              :to="channel.instagram"
+              target="_blank"
+              rel="noopener noreferrer"
+              icon="i-lucide-instagram"
+              :label="channel.handle"
+            />
+            <UButton
+              :to="channel.area.to"
+              color="neutral"
+              variant="outline"
+              :label="channel.area.label"
+            />
+          </div>
         </template>
       </UCard>
     </div>
