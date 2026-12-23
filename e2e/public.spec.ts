@@ -75,7 +75,7 @@ test('appearance switches on mobile, survives reload and is independent from dar
   const appearance = page.getByRole('button', { name: 'Aparência', exact: true })
   await expect(html).toHaveAttribute('data-ceda-appearance', 'ios27')
   await expect(appearance.locator('.lg-ready')).toHaveAttribute('data-lg-mode', 'backdrop')
-  const visit = page.locator('.glass-photo')
+  const visit = page.getByRole('link', { name: 'Planejar uma visita' })
   expect((await visit.locator('.lg-ready').boundingBox())?.width).toBe((await visit.boundingBox())?.width)
   await appearance.click()
   await page.getByRole('radio', { name: /Padrão/ }).click()

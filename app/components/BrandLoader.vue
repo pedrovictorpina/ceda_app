@@ -59,13 +59,26 @@ onUnmounted(() => {
         ref="mark"
         class="relative block size-[72%] rounded-full shadow-lg shadow-primary/20"
       >
-        <img
-          src="/brand/ceda-logo.png"
-          alt=""
-          width="150"
-          height="150"
-          class="size-full rounded-full object-cover"
+        <svg
+          viewBox="0 0 1254 1254"
+          class="size-full"
         >
+          <circle
+            cx="627"
+            cy="627"
+            r="620"
+            fill="#f97316"
+          />
+          <path
+            fill="#fff"
+            d="M610 933C430 840 303 720 303 595c0-105 77-170 172-170 60 0 105 30 130 70-45 65-35 145 20 205 40 45 95 65 148 85 57-25 107-60 139-97-52 102-172 182-302 245z"
+          />
+          <path
+            class="brand-loader-flame"
+            fill="#fff"
+            d="M770 765c-90-40-169-105-169-190 0-135 132-135 132-205 0-30-18-55-48-73 75 8 122 58 122 118 0 45-27 75-27 110 0 25 20 44 42 44 33 0 58-39 33-125 45 31 80 76 80 131 0 85-75 150-165 190z"
+          />
+        </svg>
       </span>
     </span>
     <span
@@ -91,7 +104,19 @@ onUnmounted(() => {
   content: '';
 }
 
+.brand-loader-flame {
+  transform-origin: 770px 765px;
+  animation: brand-loader-flame .7s ease-in-out infinite alternate;
+}
+
+@keyframes brand-loader-flame {
+  from { transform: rotate(-2deg); }
+  50% { transform: scale(.95, 1.08) rotate(3deg); }
+  to { transform: scale(1.03, .95) rotate(-3deg); }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .brand-loader-flame { animation: none; }
   .brand-loader-orbit::after { box-shadow: none; }
 }
 </style>
