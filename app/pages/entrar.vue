@@ -13,6 +13,7 @@ const confirmationSent = ref(false)
 const confirmationPending = ref(false)
 const canResendConfirmation = ref(false)
 const passwordVisible = ref(false)
+const passwordFocused = ref(false)
 const destination = computed(() => safeAuthReturnTo(route.query.next))
 
 watch(() => auth.loading, (loading) => {
@@ -24,6 +25,7 @@ async function submit() {
   if (errors.value.email || errors.value.password || pending.value) return
   pending.value = true
   errorMessage.value = ''
+  scrollTo({ top: 0 })
   confirmationSent.value = false
   canResendConfirmation.value = false
   try {
@@ -51,17 +53,14 @@ async function resendConfirmation() {
 </script>
 
 <template>
-  <section class="mx-auto flex min-h-[calc(100vh-4rem)] max-w-md items-center px-4 py-12">
-    <BrandLoadingScreen
-      v-if="pending && !auth.loading"
-      label="Entrando…"
+  <SceneFrame class="flex min-h-[calc(100svh-4rem)] px-4 pt-72 pb-10 lg:items-center lg:justify-end lg:px-16 lg:py-12">
+    <SceneChapel
+      class="login-chapel"
+      :opening="pending"
+      :hiding="passwordFocused && !passwordVisible"
     />
-    <UCard class="w-full">
+    <UCard class="relative mx-auto h-fit w-full max-w-md lg:mx-0">
       <template #header>
-        <BrandLogo
-          variant="auth"
-          class="mb-4 flex"
-        />
         <h1 class="text-2xl font-bold">
           Área de membros
         </h1><p class="mt-1 text-sm text-muted">
@@ -127,6 +126,8 @@ async function resendConfirmation() {
             :type="passwordVisible ? 'text' : 'password'"
             autocomplete="current-password"
             class="w-full"
+            @focus="passwordFocused = true"
+            @blur="passwordFocused = false"
           >
             <template #trailing>
               <UButton
@@ -179,5 +180,12 @@ async function resendConfirmation() {
         </p>
       </UForm>
     </UCard>
-  </section>
+  </SceneFrame>
 </template>
+
+<style scoped>
+.login-chapel { top: 0; bottom: auto; height: 19.5rem; }
+@media (min-width: 64rem) {
+  .login-chapel { width: calc(100% - 32rem); height: 100%; }
+}
+</style>

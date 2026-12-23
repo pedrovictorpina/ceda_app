@@ -153,6 +153,8 @@ html.dark {
   box-shadow: none;
 }
 .dock-tab.selected { color: var(--ui-primary); }
+.dock-tab.selected .iconify, [aria-current="page"] > .grid > .iconify { animation: dock-hop .5s cubic-bezier(.3,1.6,.5,1); }
+@keyframes dock-hop { from { transform: translateY(5px) scale(.8); } }
 .app-dock.compact { scale: .96; }
 .glass-system-choice { display: none; }
 @media (min-width: 48rem) {
@@ -178,5 +180,5 @@ html.dark {
   html { scroll-behavior: auto; }
   .glass-action, .dock-selection, .app-dock { transition: none; }
   .glass-action:not(:disabled):active, .app-dock.compact { scale: 1; }
-  .glass-scrim, .glass-panel { animation-duration: 1ms !important; }
+  .glass-scrim, .glass-panel, .dock-tab .iconify, [aria-current="page"] > .grid > .iconify { animation-duration: 1ms !important; }
 }

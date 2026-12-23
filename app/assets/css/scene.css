@@ -1,0 +1,98 @@
+@property --px { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --py { syntax: "<number>"; inherits: true; initial-value: 0; }
+.scene {
+  --sky-1: #fff3e2; --sky-2: #fdba74; --sun: #fffaf0; --cloud: #fff;
+  --hill-1: #f2a35e; --hill-2: #dd6f2b; --hill-3: #b0470f; --ground: #8a330b; --ground-2: #a63f0d; --front: #431407;
+  --wall: #e8793a; --wall-2: #c95b20; --wood: #6b2a0d; --wood-2: #93410f; --light: #ffe2ad; --path: #f7c48f;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(var(--sky-1), var(--sky-2));
+  transition: --px .5s ease-out, --py .5s ease-out;
+}
+html.dark .scene {
+  --sky-1: #120805; --sky-2: #4a1c0a; --sun: #ffe9c9; --cloud: #5b2811;
+  --hill-1: #3a1709; --hill-2: #2c1107; --hill-3: #200c05; --ground: #170904; --ground-2: #220d05; --front: #080302;
+  --wall: #8e3d14; --wall-2: #6b2c0d; --wood: #2e1206; --wood-2: #48200c; --light: #ffd48a; --path: #5c2c10;
+}
+.scene > svg { position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; overflow: visible; }
+.scene-layer { transform: translate(calc(var(--px) * var(--f) * -1px), calc(var(--py) * var(--f) * -.35px + var(--s, 0) * (34 - var(--f)) * 2.4px)); }
+.scene-night, html.dark .scene-day { opacity: 0; }
+html.dark .scene-night { opacity: 1; }
+.scene-rise { animation: scene-rise .9s cubic-bezier(.2,.8,.2,1) backwards; }
+.scene-cloud { animation: scene-cloud 26s ease-in-out infinite alternate; }
+.scene-birds { animation: scene-birds 24s linear infinite; }
+.scene-birds path { transform-box: fill-box; transform-origin: 50% 100%; animation: scene-wing .5s ease-in-out infinite alternate; }
+.scene-star { animation: scene-star 5s ease-in-out infinite; }
+.scene-bell { transform-origin: 342px 176px; animation: scene-bell 6s ease-in-out infinite; }
+.scene-sway { transform-box: fill-box; transform-origin: 50% 100%; animation: scene-sway 5s ease-in-out infinite alternate; }
+.scene-door { transform-box: fill-box; transform-origin: 0 50%; transition: transform .6s cubic-bezier(.4,0,.2,1); }
+.scene-door.right { transform-origin: 100% 50%; }
+.scene-glow { opacity: .1; transition: opacity .6s; }
+.opening .scene-door { transform: scaleX(.14); }
+.opening .scene-glow { opacity: .55; }
+.opening .scene-bell { animation: scene-ring .5s ease-in-out infinite; }
+.opening .scene-sheep { animation: scene-jump .5s ease-in-out infinite alternate; }
+.scene-eyes { transform-box: fill-box; transform-origin: 50% 50%; animation: scene-blink 5s infinite; }
+.scene-pupils { transform: translate(calc(var(--px) * 2px), calc(var(--py) * 2.2px)); }
+.scene-ear { transform-origin: 46px 280px; transform: rotate(-18deg); transition: transform .35s cubic-bezier(.3,1.3,.5,1); }
+.scene-ear.right { transform-origin: 74px 280px; transform: rotate(18deg); }
+.hiding .scene-ear { transform: rotate(203deg) scale(1.2); }
+.hiding .scene-ear.right { transform: rotate(-203deg) scale(1.2); }
+.scene-wool { transform-box: fill-box; transform-origin: 50% 100%; animation: scene-breathe 3s ease-in-out infinite; }
+.scene-pass { animation: scene-pass linear infinite; }
+.scene-walk { animation: scene-step .55s ease-in-out var(--delay) infinite alternate; }
+.scene-leg { transform-box: fill-box; transform-origin: 50% 0; animation: scene-leg .55s ease-in-out var(--delay) infinite alternate; }
+.scene-leg.back { animation-direction: alternate-reverse; }
+.scene-page { transform-origin: 200px 0; animation: scene-page 6s ease-in-out infinite; }
+.scene-sprout { transform-box: fill-box; transform-origin: 50% 100%; animation: scene-grow 1s cubic-bezier(.3,1.4,.5,1) backwards; }
+.scene-flower { transform-box: fill-box; transform-origin: 50% 50%; transform: scale(0); transition: transform .8s cubic-bezier(.3,1.6,.5,1) .3s; }
+.answered .scene-flower { transform: none; }
+.scene-petal { opacity: 0; animation: scene-petal 2.2s ease-out; }
+.scene-photo :is(img, i) {
+  position: absolute; left: -7%; top: -14%; width: 114%; max-width: none; height: 128%; object-fit: cover;
+  transform: translate(calc(var(--px) * -14px), calc(var(--py) * -7px + var(--s, 0) * 60px));
+}
+.scene-photo i {
+  mix-blend-mode: screen;
+  background: repeating-linear-gradient(112deg, #0000 0 60px, #ffb45c40 90px 104px, #0000 150px 190px);
+  -webkit-mask: linear-gradient(#000, #0000 85%);
+  mask: linear-gradient(#000, #0000 85%);
+  animation: scene-light 9s ease-in-out infinite alternate;
+}
+.scene-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(20deg, #190d08f2 10%, #21140ba6 60%, #21140b30); }
+.scene-icon { width: 2.75rem; height: 2.75rem; overflow: visible; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.scene-icon .turn { transform-origin: 24px 24px; animation: scene-page 5s ease-in-out infinite; }
+.scene-icon .draw { stroke-dasharray: 16; animation: scene-draw 5s ease-in-out infinite; }
+.scene-icon .beat { transform-origin: 24px 26px; animation: scene-beat 2.4s ease-in-out infinite; }
+.scene-icon .talk { animation: scene-step 1.6s ease-in-out infinite alternate; }
+@media (hover: none) { .scene { animation: scene-camera 9s ease-in-out infinite alternate; } }
+@supports (animation-timeline: view()) {
+  .scene-reveal { animation: scene-reveal linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
+}
+@keyframes scene-camera { from { --px: -.7; --py: -.4; } to { --px: .7; --py: .4; } }
+@keyframes scene-rise { from { opacity: 0; translate: 0 50px; } }
+@keyframes scene-reveal { from { opacity: 0; translate: 0 28px; } }
+@keyframes scene-cloud { to { transform: translateX(70px); } }
+@keyframes scene-birds { from { opacity: 0; transform: translate(-60px, 20px); } 12% { opacity: 1; } to { transform: translate(620px, -60px); } }
+@keyframes scene-wing { to { transform: scaleY(.35); } }
+@keyframes scene-star { 50% { opacity: .25; } }
+@keyframes scene-bell { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+@keyframes scene-ring { 0%, 100% { transform: rotate(-24deg); } 50% { transform: rotate(24deg); } }
+@keyframes scene-sway { from { transform: rotate(-3deg); } to { transform: rotate(4deg); } }
+@keyframes scene-blink { 0%, 93%, 100% { transform: none; } 96% { transform: scaleY(.1); } }
+@keyframes scene-breathe { 50% { transform: scaleY(1.025); } }
+@keyframes scene-jump { to { transform: translateY(-9px); } }
+@keyframes scene-pass { to { transform: translateX(-400px); } }
+@keyframes scene-leg { from { transform: rotate(24deg); } to { transform: rotate(-24deg); } }
+@keyframes scene-step { to { transform: translateY(-1.6px); } }
+@keyframes scene-page { 0%, 45% { transform: scaleX(1); } 70%, 100% { transform: scaleX(-1); } }
+@keyframes scene-grow { from { transform: scaleY(0); } }
+@keyframes scene-petal { 10% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x), -110px) rotate(200deg); } }
+@keyframes scene-light { from { background-position: -60px 0; opacity: .45; } to { background-position: 90px 0; opacity: 1; } }
+@keyframes scene-draw { 0%, 20%, 100% { stroke-dashoffset: 16; } 45%, 90% { stroke-dashoffset: 0; } }
+@keyframes scene-beat { 0%, 40%, 100% { transform: scale(1); } 12% { transform: scale(1.13); } 24% { transform: scale(1.02); } 32% { transform: scale(1.09); } }
+@media (prefers-reduced-motion: reduce) {
+  .scene, .scene *, .scene-icon *, .scene-reveal { animation: none !important; transition: none !important; }
+  .scene-layer, .scene-pupils, .scene-photo :is(img, i) { transform: none !important; }
+  .scene-icon .draw { stroke-dasharray: none; }
+}

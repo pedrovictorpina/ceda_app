@@ -36,7 +36,9 @@ async function createPrayer() {
 
 async function markAnswered(item: PrayerItem) {
   feedback.value = ''
-  if (await saveAnswered(item)) feedback.value = 'Que alegria! O pedido foi marcado como respondido.'
+  if (!await saveAnswered(item)) return
+  feedback.value = 'Que alegria! O pedido foi marcado como respondido.'
+  document.getElementById('jardim')?.scrollIntoView({ block: 'center' })
 }
 watch(() => auth.profile?.id, () => {
   Object.assign(form, { title: '', details: '', visibility: 'private' })
@@ -53,11 +55,20 @@ onMounted(loadPrayers)
       v-if="saving"
       label="Salvando oração…"
     />
-    <PageIntro
-      title="Motivos de oração"
-      description="Compartilhe um pedido com privacidade controlada e acompanhe sua jornada de oração."
-      icon="i-lucide-heart"
-    />
+    <SceneGarden
+      id="jardim"
+      :requests="requests"
+      class="mb-5 h-64 rounded-2xl"
+    >
+      <div class="relative z-10 p-5">
+        <h1 class="text-2xl font-bold">
+          Motivos de oração
+        </h1>
+        <p class="mt-1 text-sm">
+          Cada pedido é um broto. Quando é respondido, floresce.
+        </p>
+      </div>
+    </SceneGarden>
 
     <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
       <p class="text-sm text-muted">

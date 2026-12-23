@@ -37,9 +37,17 @@ onMounted(() => {
     </h1>
     <div class="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
       <UCard
-        :class="appearance === 'classic' ? 'border-primary/20' : 'church-feature'"
+        :class="appearance === 'classic' ? 'border-primary/20' : 'church-feature relative isolate'"
         :ui="appearance === 'ios27' ? { body: 'flex h-full min-h-64 flex-col items-start justify-end p-6 sm:p-8' } : undefined"
       >
+        <SceneBook
+          v-if="appearance === 'classic'"
+          class="-mx-4 -mt-4 mb-5 h-48 sm:-mx-6 sm:-mt-6 essencial:sm:-mx-4 essencial:sm:-mt-4"
+        />
+        <ScenePhoto
+          v-else
+          class="!absolute inset-0 -z-10"
+        />
         <UBadge label="Palavra do Dia" />
         <p
           v-if="editorial.loading.value"
@@ -151,28 +159,19 @@ onMounted(() => {
         to="/oracao"
         class="focus-ring group rounded-2xl border border-default bg-default p-5 transition hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-lg"
       >
-        <UIcon
-          name="i-lucide-heart"
-          class="size-7 text-primary"
-        /><h2 class="mt-3 font-semibold">Compartilhar um pedido</h2><p class="mt-1 text-sm text-muted">Registre um motivo de oração com privacidade.</p>
+        <SceneIcon name="heart" /><h2 class="mt-3 font-semibold">Compartilhar um pedido</h2><p class="mt-1 text-sm text-muted">Registre um motivo de oração com privacidade.</p>
       </ULink>
       <ULink
         to="/comunidade"
         class="focus-ring group rounded-2xl border border-default bg-default p-5 transition hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-lg"
       >
-        <UIcon
-          name="i-lucide-users-round"
-          class="size-7 text-primary"
-        /><h2 class="mt-3 font-semibold">Encontrar uma comunidade</h2><p class="mt-1 text-sm text-muted">Conheça grupos e frentes de serviço.</p>
+        <SceneIcon name="people" /><h2 class="mt-3 font-semibold">Encontrar uma comunidade</h2><p class="mt-1 text-sm text-muted">Conheça grupos e frentes de serviço.</p>
       </ULink>
       <ULink
         to="/noticias"
         class="focus-ring group rounded-2xl border border-default bg-default p-5 transition hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-lg"
       >
-        <UIcon
-          name="i-lucide-newspaper"
-          class="size-7 text-primary"
-        /><h2 class="mt-3 font-semibold">Acompanhar novidades</h2><p class="mt-1 text-sm text-muted">Veja os últimos comunicados da CEDA.</p>
+        <SceneIcon name="news" /><h2 class="mt-3 font-semibold">Acompanhar novidades</h2><p class="mt-1 text-sm text-muted">Veja os últimos comunicados da CEDA.</p>
       </ULink>
     </section>
   </div>
