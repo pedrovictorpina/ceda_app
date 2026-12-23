@@ -60,20 +60,7 @@ html[data-ceda-theme="essencial"] .glass-panel {
   --ui-bg: var(--app-raised);
   box-shadow: 0 0 0 1px var(--ui-border), var(--app-pop-shadow);
 }
-html[data-ceda-theme="essencial"] .app-rail {
-  --ui-primary: var(--color-orange-400);
-  --ui-bg: #000;
-  --ui-bg-elevated: #1c1c1c;
-  --ui-text-highlighted: #fff;
-  --ui-text-toned: var(--color-neutral-200);
-  --ui-text-muted: var(--color-neutral-300);
-  --ui-text-dimmed: var(--color-neutral-400);
-  --ui-text: var(--color-neutral-200);
-  --ui-border: #2a2a2a;
-  --ui-border-accented: #4a4a4a;
-  color: var(--ui-text);
-}
-html[data-ceda-theme="essencial"] .app-rail [data-slot="link"][aria-current="page"], html[data-ceda-theme="essencial"] .app-rail [aria-current="page"] [data-slot="linkLeadingIcon"] { color: #000; }
+html[data-ceda-theme="essencial"] .app-rail [data-slot="link"][aria-current="page"], html[data-ceda-theme="essencial"] .app-rail [aria-current="page"] [data-slot="linkLeadingIcon"] { color: var(--ui-bg); }
 html[data-ceda-theme="essencial"] .app-rail [data-slot="link"][aria-current="page"]::before { background: var(--ui-primary); }
 html[data-ceda-theme="essencial"] :is(a, button, [role="tab"], [role="radio"], [role="checkbox"], [role="switch"]):focus-visible {
   outline: 2px solid var(--ui-primary);

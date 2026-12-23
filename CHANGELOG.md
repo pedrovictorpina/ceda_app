@@ -4,7 +4,7 @@
 
 - Avisos sem estilo definido deixam de aparecer com fundo branco ou cor sólida no tema escuro.
 - O cartão "Instalar aplicativo" do Perfil aparece só no celular.
-- Tema Essencial em preto e laranja, sem os tons de vinho e marrom.
+- Tema Essencial em branco e laranja no claro e preto e laranja no escuro, sem os tons de vinho e marrom.
 
 ## 0.3.0 — 2026-12-23
 
