@@ -155,7 +155,8 @@ export default defineAppConfig({
       slots: {
         root: 'apple:rounded-[1.25rem] classic:rounded-2xl essencial:rounded-xl essencial:px-3 essencial:py-2.5',
         description: 'essencial:text-[.8125rem]'
-      }
+      },
+      defaultVariants: { variant: 'subtle' }
     },
     toast: {
       slots: {

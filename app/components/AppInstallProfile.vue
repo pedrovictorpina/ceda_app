@@ -1,10 +1,10 @@
 <script setup lang="ts">
-const { available, open } = useAppInstall()
+const { available, platform, open } = useAppInstall()
 </script>
 
 <template>
   <UCard
-    v-if="available"
+    v-if="available && platform !== 'other'"
     class="max-w-2xl"
   >
     <div class="flex flex-wrap items-center justify-between gap-3">
