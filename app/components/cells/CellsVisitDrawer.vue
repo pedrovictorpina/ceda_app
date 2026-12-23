@@ -3,6 +3,7 @@ import type { CellDirectoryEntry, CellVisitFormValue } from '~/types/cells'
 import { visitGreeting, whatsappUrl } from '~/utils/cellContact'
 import {
   addDays,
+  CELLS_RETURN_DATE,
   cellShortScheduleLabel,
   firstLeaderWithWhatsapp,
   formatDateKey,
@@ -27,6 +28,7 @@ const open = defineModel<boolean>('open', { required: true })
 const form = reactive<CellVisitFormValue>({ message: '', preferredDate: '', sharePhone: true })
 const errors = ref<VisitFormErrors>({})
 const today = ref(todayInTimeZone())
+const minDate = computed(() => today.value < CELLS_RETURN_DATE ? CELLS_RETURN_DATE : today.value)
 const maxDate = computed(() => addDays(today.value, VISIT_MAX_DAYS_AHEAD))
 const openVisit = computed(() => props.entry?.myVisitRequest?.status === 'closed' ? undefined : props.entry?.myVisitRequest)
 const whatsappLeader = computed(() => props.entry ? firstLeaderWithWhatsapp(props.entry.leaders) : undefined)
@@ -42,7 +44,7 @@ watch(open, (isOpen) => {
 })
 
 async function send() {
-  errors.value = validateVisitForm(form, today.value)
+  errors.value = validateVisitForm(form, today.value, minDate.value)
   if (Object.keys(errors.value).length) return
   await props.submit({ ...form })
 }
@@ -134,7 +136,7 @@ async function send() {
               v-model="form.preferredDate"
               size="xl"
               placeholder="Escolher data"
-              :min="today"
+              :min="minDate"
               :max="maxDate"
             />
           </UFormField>

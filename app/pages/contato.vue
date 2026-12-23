@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { CHURCH_LINKS_URL } from '~/utils/officialContact'
+
 definePageMeta({ layout: 'institutional' })
 useSeoMeta({ title: 'Fale Conosco' })
 const { address, instagram, youtube, website, phone, email, phoneLink, emailLink, whatsapp, map } = useOfficialLinks()
@@ -204,6 +206,15 @@ const channels = [
             variant="soft"
             label="YouTube"
             icon="i-lucide-youtube"
+          />
+          <UButton
+            :to="CHURCH_LINKS_URL"
+            target="_blank"
+            rel="noopener noreferrer"
+            color="neutral"
+            variant="soft"
+            label="Todos os links"
+            icon="i-lucide-link"
           />
         </div>
       </UCard>

@@ -2,6 +2,7 @@
 import type { PublishedEditorialItem } from '~/composables/usePublishedEditorial'
 import { editorialPreview } from '~/utils/editorial'
 import { formatAgendaDate, formatEditorialDate } from '~/utils/churchAgenda'
+import { CHURCH_LINKS_URL } from '~/utils/officialContact'
 
 definePageMeta({ middleware: 'auth' })
 useSeoMeta({ title: 'Início' })
@@ -35,6 +36,14 @@ onMounted(() => {
     >
       Olá, {{ firstName }}
     </h1>
+    <AppNotice
+      id="escola-de-crescimento"
+      class="mb-5"
+      icon="i-lucide-graduation-cap"
+      title="Escola de Crescimento: matrículas abertas"
+      description="“Sem conhecimento não há revelação.”"
+      :actions="[{ label: 'Quero me inscrever', to: CHURCH_LINKS_URL, target: '_blank' }]"
+    />
     <div class="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
       <UCard
         :class="appearance === 'classic' ? 'border-primary/20' : 'church-feature relative isolate'"

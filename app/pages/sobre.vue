@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { CHURCH_SLOGAN, ministryChannels } from '~/utils/officialContact'
+
 definePageMeta({ layout: 'institutional' })
 useSeoMeta({ title: 'Sobre Nós' })
 const { address } = useOfficialLinks()
@@ -125,12 +127,6 @@ const leadership: TeamMember[] = [
   }
 ]
 
-const ministryChannels = [
-  { name: 'Somos North', description: 'Jovens', instagram: 'https://www.instagram.com/somosnorth/', handle: '@somosnorth', icon: 'i-lucide-sparkles' },
-  { name: 'CEDA Vende', description: 'Canal oficial', instagram: 'https://www.instagram.com/cedavende/', handle: '@cedavende', icon: 'i-lucide-store' },
-  { name: 'CEDA Kids', description: 'Ministério infantil', instagram: 'https://www.instagram.com/cedakids_/', handle: '@cedakids_', icon: 'i-lucide-baby' }
-]
-
 function openTeamMember(member: TeamMember) {
   selectedTeamMember.value = member
   memberModalOpen.value = true
@@ -153,7 +149,7 @@ function openTeamMember(member: TeamMember) {
               <div class="max-w-3xl py-2">
                 <UBadge
                   variant="subtle"
-                  label="Nossa essência"
+                  :label="CHURCH_SLOGAN"
                 />
                 <h2 class="mt-4 text-2xl font-bold sm:text-3xl">
                   Uma igreja, muitas pessoas servindo
@@ -395,7 +391,7 @@ function openTeamMember(member: TeamMember) {
                 Acompanhe cada frente pelos canais oficiais.
               </p>
             </div>
-            <div class="mt-5 grid gap-4 md:grid-cols-3">
+            <div class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               <UCard
                 v-for="channel in ministryChannels"
                 :key="channel.name"

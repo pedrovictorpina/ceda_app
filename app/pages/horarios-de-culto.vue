@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { formatAgendaDate } from '~/utils/churchAgenda'
+import { CHURCH_SERVICE } from '~/utils/officialContact'
 
 definePageMeta({ layout: 'institutional' })
 useSeoMeta({ title: 'Horários de Culto' })
@@ -17,7 +18,7 @@ const visitTips = [
   <div class="mx-auto max-w-6xl px-4 py-10">
     <PageIntro
       title="Horários de Culto"
-      description="Próximos cultos publicados pela CEDA. Horários de Brasília."
+      :description="`${CHURCH_SERVICE}. Veja também a programação publicada, no horário de Brasília.`"
       icon="i-lucide-clock-3"
     />
     <p
@@ -74,15 +75,15 @@ const visitTips = [
         name="i-lucide-calendar-clock"
         class="size-9 text-muted"
       /><h2 class="mt-3 text-xl font-semibold">
-        Ainda não há próximos cultos publicados
+        {{ CHURCH_SERVICE }}
       </h2>
       <p class="mt-2 text-muted">
-        Confirme a programação com a equipe antes de sair. Os encontros publicados aparecerão aqui.
+        Os encontros especiais publicados pela equipe também aparecerão aqui.
       </p>
       <UButton
         class="mt-5"
         to="/contato"
-        label="Confirmar minha visita"
+        label="Falar com a CEDA"
       />
     </UCard>
     <UCard

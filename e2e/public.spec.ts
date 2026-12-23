@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 
 test('public routes render their primary content', async ({ page }) => {
   const routes = [
-    ['/', 'Comunidade que caminha junta.'],
+    ['/', 'Onde a Fé se torna Amor'],
     ['/entrar', 'Área de membros'],
     ['/cadastro', 'Criar cadastro'],
     ['/sobre', 'Sobre Nós'],

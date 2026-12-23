@@ -128,6 +128,7 @@ describe('visit requests', () => {
     })
     expect(validateVisitForm({ message: '', preferredDate: addDays(today, 181), sharePhone: false }, today).preferredDate).toBeTruthy()
     expect(validateVisitForm({ message: '', preferredDate: addDays(today, 180), sharePhone: false }, today)).toEqual({})
+    expect(validateVisitForm({ message: '', preferredDate: '2026-10-02', sharePhone: false }, today, '2026-10-03').preferredDate).toBe('Escolha uma data a partir de 03/10/2026 e em até 6 meses.')
   })
 
   it('adds days across month boundaries and formats dates', () => {
