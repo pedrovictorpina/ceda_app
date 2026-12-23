@@ -456,6 +456,8 @@ onMounted(async () => {
               color="neutral"
               variant="subtle"
               :description="avatarStatus"
+              close
+              @update:open="avatarStatus = ''"
             />
           </div>
         </div>
@@ -534,6 +536,8 @@ onMounted(async () => {
             color="neutral"
             variant="subtle"
             :description="saveStatus"
+            close
+            @update:open="saveStatus = ''"
           />
         </template>
       </UCard>
@@ -685,6 +689,8 @@ onMounted(async () => {
           color="neutral"
           variant="subtle"
           :description="familyStatus"
+          close
+          @update:open="familyStatus = ''"
         />
       </UCard>
 
@@ -735,6 +741,8 @@ onMounted(async () => {
           color="neutral"
           variant="subtle"
           :description="inviteStatus"
+          close
+          @update:open="inviteStatus = ''"
         />
       </UCard>
 
@@ -764,6 +772,8 @@ onMounted(async () => {
           color="neutral"
           variant="subtle"
           :description="requestStatus"
+          close
+          @update:open="requestStatus = ''"
         />
       </UCard>
     </div>

@@ -119,9 +119,8 @@ onMounted(loadAudit)
       label="Carregando auditoria…"
     />
 
-    <UAlert
-      color="primary"
-      variant="subtle"
+    <AppNotice
+      id="auditoria"
       title="Registro de segurança"
       description="Os eventos são gravados pelo banco durante a ação administrativa. Não há edição ou exclusão de registros por esta tela."
     />

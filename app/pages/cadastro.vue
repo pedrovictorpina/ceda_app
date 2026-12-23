@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { validateRegistration, type RegistrationErrors, type RegistrationInput } from '~/utils/registration'
 import { MIN_BIRTH_DATE, todayInTimeZone } from '~/utils/birthdays'
-import { invitationDescription, isRegistrationInvitation } from '~/utils/invitations'
+import { invitationDescription, isInvitationExpired, isRegistrationInvitation } from '~/utils/invitations'
 import { authErrorMessage, authFlowLink, safeAuthReturnTo } from '~/utils/authFlow'
 
 definePageMeta({ layout: 'public' })
@@ -28,10 +28,12 @@ const confirmationVisible = ref(false)
 const emailConfirmationRequired = ref(false)
 const invitationSource = computed(() => route.query.origem === 'familia' ? 'family' : 'general')
 const hasInvitation = computed(() => isRegistrationInvitation(route.query))
+const invitationExpired = ref(isInvitationExpired(route.query))
 const destination = computed(() => safeAuthReturnTo(route.query.next))
 
 async function submit() {
-  if (pending.value) return
+  invitationExpired.value = isInvitationExpired(route.query)
+  if (pending.value || invitationExpired.value) return
   errors.value = validateRegistration(form)
   feedback.value = null
   if (Object.keys(errors.value).length) return
@@ -86,8 +88,15 @@ async function submit() {
         :description="feedback.description"
         class="mb-4"
       />
+      <UAlert
+        v-if="invitationExpired"
+        color="warning"
+        icon="i-lucide-clock-alert"
+        title="Este convite expirou"
+        description="Peça um novo link a quem convidou você."
+      />
       <div
-        v-if="emailConfirmationRequired"
+        v-else-if="emailConfirmationRequired"
         class="space-y-4"
       >
         <p class="text-sm leading-6 text-muted">

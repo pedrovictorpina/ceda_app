@@ -7,7 +7,7 @@ html[data-ceda-appearance="classic"] {
   --ui-bg-elevated: var(--color-zinc-100);
   --ui-border: var(--color-zinc-200);
   --app-header-height: calc(4rem + env(safe-area-inset-top));
-  --app-action-bottom: calc(4.75rem + env(safe-area-inset-bottom));
+  --app-action-bottom: calc(5.5rem + env(safe-area-inset-bottom));
   --app-scrollbar-track: #fff7ed;
   --app-scrollbar-thumb: #f97316;
   --app-scrollbar-thumb-hover: #ea580c;

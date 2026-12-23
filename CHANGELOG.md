@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0 — 2026-12-23
+
+- Convite por link em Pessoas pode ser permanente ou temporário, com data e hora para expirar.
+- No computador, o botão **Novo membro** fica ao lado de Filtros; no celular, continua flutuante.
+- Avisos explicativos podem ser fechados ou marcados com "Não mostrar novamente"; mensagens de retorno também fecham.
+- O aplicativo procura versão nova ao voltar para a tela e a cada cinco minutos, sem depender de recarregar.
+
 ## 0.3.1 — 2026-12-23
 
 - Avisos sem estilo definido deixam de aparecer com fundo branco ou cor sólida no tema escuro.

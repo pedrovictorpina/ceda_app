@@ -25,10 +25,9 @@ onMounted(() => loadNotifications())
       description="Avisos, lembretes e chamados importantes em um só lugar."
       icon="i-lucide-bell"
     />
-    <UAlert
+    <AppNotice
+      id="notificacoes"
       class="mb-5"
-      color="neutral"
-      variant="subtle"
       title="Notificações internas"
       description="Os comunicados da liderança aparecem nesta área. Abra o aplicativo para consultar os avisos; eles não são enviados como alerta fora do app."
     />
