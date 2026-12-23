@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.1 — 2026-12-23
+
+- Avisos sem estilo definido deixam de aparecer com fundo branco ou cor sólida no tema escuro.
+- O cartão "Instalar aplicativo" do Perfil aparece só no celular.
+- Tema Essencial em branco e laranja no claro e preto e laranja no escuro, sem os tons de vinho e marrom.
+
 ## 0.3.0 — 2026-12-23
 
 - Pessoas ganhou o botão **Novo membro**: cadastrar com senha provisória ou enviar o link de autocadastro (copiar, compartilhar ou QR Code).
