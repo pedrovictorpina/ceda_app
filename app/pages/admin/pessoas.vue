@@ -59,6 +59,9 @@ const filtersOpen = ref(false)
 const selectedMemberId = ref<string | null>(null)
 const members = ref<ProfileRow[]>([])
 const roleRows = ref<Array<{ user_id: string, role: SystemRole }>>([])
+const { resolveAvatars, avatarUrl } = useAvatarUrls()
+const approvals = ref<Record<string, 'pending' | 'rejected'>>({})
+const pendingRegistrations = computed(() => members.value.filter(member => approvals.value[member.id] === 'pending'))
 const pendingRequests = ref<PendingRequest[]>([])
 const canManageRoles = computed(() => auth.profile?.roles.includes('administrator') ?? false)
 const pendingRoleChange = ref<{ member: ProfileRow, role: 'administrator' | 'pastor', enabled: boolean } | null>(null)
@@ -171,12 +174,6 @@ function openMemberDetails(member: ProfileRow) {
   detailsOpen.value = true
 }
 
-function avatarUrl(path: string | null) {
-  if (!path) return undefined
-  const { $supabase } = useNuxtApp()
-  return $supabase?.storage.from('avatars').getPublicUrl(path).data.publicUrl
-}
-
 async function loadPeople() {
   const { $supabase } = useNuxtApp()
   if (!$supabase) {
@@ -204,11 +201,12 @@ async function loadPeople() {
     }
   }
 
-  const [profilesResult, rolesResult, membershipsResult, communitiesResult] = await Promise.all([
+  const [profilesResult, rolesResult, membershipsResult, communitiesResult, approvalsResult] = await Promise.all([
     loadAllProfiles(),
     $supabase.from('user_system_roles').select('user_id, role'),
     $supabase.from('community_memberships').select('community_id, user_id, status, created_at').eq('status', 'pending').order('created_at', { ascending: true }),
-    $supabase.from('communities').select('id, name')
+    $supabase.from('communities').select('id, name'),
+    $supabase.from('member_approvals').select('user_id, status')
   ])
 
   if (profilesResult.error || rolesResult.error || membershipsResult.error || communitiesResult.error) {
@@ -216,6 +214,8 @@ async function loadPeople() {
   }
 
   members.value = (profilesResult.data || []) as ProfileRow[]
+  void resolveAvatars(members.value.map(member => member.avatar_path))
+  approvals.value = Object.fromEntries((approvalsResult.data || []).map(item => [item.user_id, item.status]))
   roleRows.value = (rolesResult.data || []) as Array<{ user_id: string, role: SystemRole }>
   const namesByUser = new Map(members.value.map(member => [member.id, member]))
   const namesByCommunity = new Map((communitiesResult.data || []).map(community => [community.id, community.name]))
@@ -259,6 +259,22 @@ async function reviewRequest(request: PendingRequest, status: 'approved' | 'reje
   feedback.value = status === 'approved'
     ? `${request.memberName} agora participa de ${request.communityName}.`
     : `A solicitação de ${request.memberName} foi recusada.`
+}
+
+async function reviewRegistration(member: ProfileRow, approved: boolean) {
+  const { $supabase } = useNuxtApp()
+  if (!$supabase || savingRequest.value) return
+  savingRequest.value = member.id
+  const table = $supabase.from('member_approvals')
+  const { data, error } = await (approved ? table.delete() : table.update({ status: 'rejected' })).eq('user_id', member.id).select('user_id')
+  savingRequest.value = ''
+  if (error || !data.length) {
+    feedback.value = 'Não foi possível atualizar o cadastro. Atualize a lista e tente novamente.'
+    return
+  }
+  if (approved) Reflect.deleteProperty(approvals.value, member.id)
+  else approvals.value[member.id] = 'rejected'
+  feedback.value = approved ? `${member.full_name} já pode entrar no app.` : `O cadastro de ${member.full_name} foi recusado.`
 }
 
 function hasMemberRole(memberId: string, role: SystemRole) {
@@ -314,7 +330,8 @@ onMounted(loadPeople)
 </script>
 
 <template>
-  <div>
+  <div class="pb-20">
+    <AdminNewMember @created="loadPeople" />
     <BrandLoadingStatus
       v-if="savingRequest || savingRole"
       label="Atualizando permissões…"
@@ -341,11 +358,58 @@ onMounted(loadPeople)
     <UAlert
       v-if="loadError || feedback"
       class="mt-5"
-      :color="loadError ? 'error' : 'success'"
+      :color="loadError ? 'error' : 'neutral'"
       variant="subtle"
-      :title="loadError ? 'Não foi possível concluir o carregamento' : 'Solicitação atualizada'"
+      :title="loadError ? 'Não foi possível concluir o carregamento' : undefined"
       :description="loadError || feedback"
     />
+
+    <section
+      v-if="pendingRegistrations.length"
+      class="mt-8"
+      aria-labelledby="registrations-title"
+    >
+      <h2
+        id="registrations-title"
+        class="text-lg font-bold sm:text-2xl"
+      >
+        Cadastros aguardando aprovação
+      </h2>
+      <div class="essencial-list mt-5 grid gap-4 lg:grid-cols-2">
+        <UCard
+          v-for="member in pendingRegistrations"
+          :key="member.id"
+        >
+          <h3 class="truncate font-semibold">
+            {{ member.full_name }}
+          </h3>
+          <p class="truncate text-sm text-muted">
+            {{ member.email }}
+          </p>
+          <p class="mt-1 text-xs text-muted">
+            {{ member.phone }} Recebido em {{ formatDate(member.created_at) }}
+          </p>
+          <div class="mt-4 flex flex-wrap gap-2">
+            <UButton
+              size="sm"
+              icon="i-lucide-check"
+              label="Aprovar"
+              :loading="savingRequest === member.id"
+              @click="reviewRegistration(member, true)"
+            />
+            <UButton
+              size="sm"
+              color="neutral"
+              variant="outline"
+              icon="i-lucide-x"
+              label="Recusar"
+              :disabled="Boolean(savingRequest)"
+              @click="reviewRegistration(member, false)"
+            />
+          </div>
+        </UCard>
+      </div>
+    </section>
 
     <section
       v-if="displayRequests"
@@ -587,11 +651,25 @@ onMounted(loadPeople)
                 variant="subtle"
                 :label="roleLabels[role]"
               />
+              <UBadge
+                v-if="approvals[member.id]"
+                :color="approvals[member.id] === 'pending' ? 'warning' : 'error'"
+                variant="subtle"
+                :label="approvals[member.id] === 'pending' ? 'Aguardando aprovação' : 'Cadastro recusado'"
+              />
             </div>
             <p class="mr-auto text-xs text-muted">
               <span class="essencial:xl:hidden">Cadastro em</span> {{ formatDate(member.created_at) }}
             </p>
             <div class="flex w-full flex-wrap justify-end gap-2">
+              <UButton
+                v-if="approvals[member.id] === 'rejected'"
+                size="sm"
+                icon="i-lucide-check"
+                label="Aprovar"
+                :loading="savingRequest === member.id"
+                @click="reviewRegistration(member, true)"
+              />
               <UButton
                 size="sm"
                 color="neutral"

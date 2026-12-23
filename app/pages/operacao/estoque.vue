@@ -61,7 +61,7 @@ const productModalOpen = ref(false)
 const initialStock = reactive({ quantity: null as number | null, unitCost: null as number | null, expiresOn: '' })
 const initialQuantity = computed({
   get: () => initialStock.quantity === null ? '' : String(initialStock.quantity),
-  set: (value: string) => { initialStock.quantity = value.trim() === '' ? null : Number(value) }
+  set: (value: string | number) => { initialStock.quantity = String(value).trim() === '' ? null : Number(value) }
 })
 const hasInitialStock = computed(() => initialStock.quantity !== null && initialStock.quantity > 0)
 const editBatches = ref<InventoryBatch[]>([])

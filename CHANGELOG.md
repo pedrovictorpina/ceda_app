@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.0 — 2026-12-23
+
+- Pessoas ganhou o botão **Novo membro**: cadastrar com senha provisória ou enviar o link de autocadastro (copiar, compartilhar ou QR Code).
+- Quem se cadastra pelo link espera a aprovação da gestão, com aviso no painel e bloqueio também no banco e nos arquivos.
+- Perfil permite trocar a senha.
+- Estoque: a quantidade inicial informada no cadastro do produto volta a ser registrada.
+- Relatórios usam o dia de São Paulo (vendas após as 21h caíam no dia errado) e uma falha momentânea de conexão não desativa mais o caixa.
+- Agenda administrativa mostra os eventos mais recentes; página de erro em português; páginas indicam o manifesto do aplicativo instalado.
+- Migração `20261223203000_member_approvals`: aplicar antes de publicar. Contas existentes continuam liberadas.
+
 ## 0.2.3 — 2026-10-18
 
 - Menu mobile refeito em tela cheia com grade de três colunas, busca e botão de fechar sempre acessíveis e rolagem vertical apenas na lista.

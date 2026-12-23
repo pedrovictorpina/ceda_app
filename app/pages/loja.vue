@@ -67,7 +67,7 @@ async function loadStore(silent = false) {
   if (!silent) loading.value = true
   if (cashFlowAvailable.value === null) {
     const { error } = await $supabase.rpc('sync_store_cash_day')
-    cashFlowAvailable.value = !error
+    cashFlowAvailable.value = error?.code !== 'PGRST202'
   } else if (cashFlowAvailable.value) await $supabase.rpc('sync_store_cash_day')
   const [productsResult, ordersResult, cashDayResult] = await Promise.all([
     $supabase.from('store_products').select('*').eq('active', true).gt('stock_available', 0).order('name'),

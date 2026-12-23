@@ -1,10 +1,11 @@
 import { expect, test } from '@playwright/test'
+import { createClient } from '@supabase/supabase-js'
 
 test('local signup, persistence choice and responsive member navigation work end to end', async ({ page }) => {
   const uniqueEmail = `e2e-${Date.now()}-${Math.random().toString(16).slice(2)}@example.test`
   const password = 'SenhaE2e123'
 
-  await page.goto('/cadastro')
+  await page.goto('/cadastro', { waitUntil: 'networkidle' })
   await page.getByLabel('Nome completo').fill('Membro E2E')
   await page.getByLabel('E-mail').fill(uniqueEmail)
   await page.getByLabel('Telefone (opcional)').fill('+55 11 99999-0000')
@@ -12,10 +13,17 @@ test('local signup, persistence choice and responsive member navigation work end
   await page.getByLabel('Confirmar senha').fill(password)
   await page.getByRole('checkbox', { name: /Li e aceito/ }).check()
   await page.getByRole('button', { name: 'Criar cadastro' }).click()
-  await expect(page).toHaveURL(/\/inicio$/, { timeout: 15_000 })
+  await expect(page.getByText('Cadastro aguardando aprovação')).toBeVisible({ timeout: 15_000 })
+  await page.goto('/inicio')
+  await expect(page).toHaveURL(/\/entrar/, { timeout: 15_000 })
 
-  await page.goto('/entrar')
-  await page.getByLabel('E-mail').fill(uniqueEmail)
+  const admin = createClient(process.env.NUXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false } })
+  const memberEmail = `membro-${uniqueEmail}`
+  const { error } = await admin.auth.admin.createUser({ email: memberEmail, password, email_confirm: true, app_metadata: { roles: ['member'] }, user_metadata: { full_name: 'Membro E2E' } })
+  expect(error).toBeNull()
+
+  await page.goto('/entrar', { waitUntil: 'networkidle' })
+  await page.getByLabel('E-mail').fill(memberEmail)
   await page.getByLabel('Senha', { exact: true }).fill(password)
   await expect(page.getByRole('checkbox', { name: 'Lembrar meu acesso' })).toBeChecked()
   await page.getByRole('button', { name: 'Entrar', exact: true }).click()
@@ -34,10 +42,12 @@ test('local signup, persistence choice and responsive member navigation work end
   await expect(page).toHaveURL(/\/inicio$/, { timeout: 15_000 })
   await expect(page.getByRole('navigation', { name: 'Navegação principal' })).toBeVisible()
 
-  await expect(page.getByRole('navigation', { name: 'Navegação principal' }).getByText('Palavra do Dia')).toBeVisible()
+  await expect(page.getByRole('navigation', { name: 'Navegação principal' }).getByText('Conteúdo', { exact: true })).toBeVisible()
 
-  await page.goto('/entrar')
-  await page.getByLabel('E-mail').fill(uniqueEmail)
+  await page.getByRole('button', { name: 'Sair da conta' }).click()
+  await expect(page).not.toHaveURL(/\/inicio$/, { timeout: 15_000 })
+  await page.goto('/entrar', { waitUntil: 'networkidle' })
+  await page.getByLabel('E-mail').fill(memberEmail)
   await page.getByLabel('Senha', { exact: true }).fill(password)
   await page.getByRole('checkbox', { name: 'Lembrar meu acesso' }).check()
   await page.getByRole('button', { name: 'Entrar', exact: true }).click()

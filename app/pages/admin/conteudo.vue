@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { todayInTimeZone } from '~/utils/birthdays'
 import { editorialPreview } from '~/utils/editorial'
 import { formatEditorialDate } from '~/utils/churchAgenda'
 
@@ -51,7 +52,7 @@ const form = reactive({
   contentType: 'word_of_day' as ContentType,
   status: 'draft' as Exclude<PublicationStatus, 'archived'>,
   slug: '',
-  messageDate: new Date().toISOString().slice(0, 10),
+  messageDate: todayInTimeZone(),
   publishAt: '',
   notifyMembers: true
 })
@@ -130,7 +131,7 @@ function resetForm() {
     contentType: 'word_of_day',
     status: 'draft',
     slug: '',
-    messageDate: new Date().toISOString().slice(0, 10),
+    messageDate: todayInTimeZone(),
     publishAt: '',
     notifyMembers: true
   })

@@ -11,6 +11,7 @@ export const useAuthStore = defineStore('auth', () => {
   const loading = ref(true)
   const configured = ref(false)
   const sessionError = ref('')
+  const approvalPending = ref(false)
   const rememberAccess = ref(false)
   let hydrationRevision = 0
   let hydration: { revision: number, promise: Promise<void> } | undefined
@@ -64,6 +65,7 @@ export const useAuthStore = defineStore('auth', () => {
   async function loadProfile(revision: number) {
     loading.value = true
     sessionError.value = ''
+    approvalPending.value = false
     const { $supabase, $authStorage } = useNuxtApp()
     configured.value = Boolean($supabase)
     try {
@@ -92,6 +94,11 @@ export const useAuthStore = defineStore('auth', () => {
       ])
       if (revision !== hydrationRevision) return
       const queryError = roleResult.error || guardianResult.error || teamResult.error || childResult.error
+      if (queryError?.message === 'registration_pending') {
+        approvalPending.value = true
+        profile.value = null
+        return
+      }
       if (queryError) throw queryError
       const roleRows = roleResult.data
       if (!roleRows?.length) {
@@ -134,7 +141,7 @@ export const useAuthStore = defineStore('auth', () => {
     if (error) throw error
     invalidateProfile()
     await hydrate()
-    if (!profile.value) throw new Error('Não foi possível confirmar sua sessão. Entre novamente para continuar.')
+    if (!profile.value && !approvalPending.value) throw new Error('Não foi possível confirmar sua sessão. Entre novamente para continuar.')
   }
 
   async function signUp(input: RegistrationInput, returnTo: unknown = '/inicio') {
@@ -242,7 +249,8 @@ export const useAuthStore = defineStore('auth', () => {
     profile.value = null
     loading.value = false
     sessionError.value = ''
+    approvalPending.value = false
   }
 
-  return { profile, loading, configured, sessionError, rememberAccess, hydrate, setRememberAccess, signIn, signUp, requestPasswordReset, resendConfirmation, preparePasswordReset, updatePassword, signOut }
+  return { profile, loading, configured, sessionError, approvalPending, rememberAccess, hydrate, setRememberAccess, signIn, signUp, requestPasswordReset, resendConfirmation, preparePasswordReset, updatePassword, signOut }
 })

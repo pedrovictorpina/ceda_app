@@ -30,11 +30,16 @@ async function submit() {
   canResendConfirmation.value = false
   try {
     await auth.signIn(form.email, form.password, form.rememberAccess)
-    await navigateTo(destination.value)
+    if (auth.profile) await navigateTo(destination.value)
   } catch (error) {
     errorMessage.value = authErrorMessage(error, 'signIn')
     canResendConfirmation.value = Boolean(error && typeof error === 'object' && 'code' in error && error.code === 'email_not_confirmed')
   } finally { pending.value = false }
+}
+
+async function checkApproval() {
+  await auth.hydrate().catch(() => undefined)
+  if (auth.profile) await navigateTo(destination.value)
 }
 
 async function resendConfirmation() {
@@ -81,7 +86,16 @@ async function resendConfirmation() {
           description="Você pode consultar os horários e os contatos da igreja sem entrar. Tente acessar sua conta novamente mais tarde."
         />
         <UAlert
-          v-if="route.query.next"
+          v-if="auth.approvalPending"
+          color="info"
+          variant="subtle"
+          icon="i-lucide-hourglass"
+          title="Cadastro aguardando aprovação"
+          description="A equipe da CEDA precisa liberar sua conta. Depois disso, é só entrar."
+          :actions="[{ label: 'Verificar agora', onClick: checkApproval }]"
+        />
+        <UAlert
+          v-else-if="route.query.next"
           color="info"
           variant="subtle"
           icon="i-lucide-lock-keyhole"

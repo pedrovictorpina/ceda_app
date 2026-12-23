@@ -49,7 +49,7 @@ async function submit() {
       : { color: 'success', title: 'Cadastro criado', description: 'Sua conta está pronta. Você já pode acessar a área de membros.' }
     form.password = ''
     form.passwordConfirmation = ''
-    if (!result.requiresEmailConfirmation) await navigateTo(destination.value)
+    if (!result.requiresEmailConfirmation) await navigateTo(auth.approvalPending ? '/entrar' : destination.value)
   } catch (error) {
     feedback.value = { color: 'error', title: 'Não foi possível criar o cadastro', description: authErrorMessage(error, 'signUp') }
   } finally {
@@ -74,7 +74,7 @@ async function submit() {
           Criar cadastro
         </h1>
         <p class="mt-1 text-sm text-muted">
-          Crie sua conta para participar da comunidade. Se for necessário confirmar o e-mail, explicamos o próximo passo após o envio.
+          Crie sua conta para participar da comunidade. A equipe da CEDA aprova cada cadastro antes do primeiro acesso.
         </p>
       </template>
 

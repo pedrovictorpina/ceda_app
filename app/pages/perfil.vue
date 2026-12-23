@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { todayInTimeZone } from '~/utils/birthdays'
 import { buildRegistrationInvitationUrl, invitationDescription, type InvitationSource } from '~/utils/invitations'
 
 definePageMeta({ middleware: 'auth' })
@@ -50,7 +51,7 @@ const birthdayPeriodItems: Array<{ label: string, value: BirthdayPeriod }> = [
   { label: 'Ano', value: 'year' }
 ]
 
-const todayIso = new Date().toISOString().slice(0, 10)
+const todayIso = todayInTimeZone()
 
 function parseBirthDate(birthDate: string) {
   const [year, month, day] = birthDate.split('-').map(Number)
@@ -726,7 +727,7 @@ onMounted(async () => {
           />
         </div>
         <p class="mt-4 text-xs leading-5 text-muted">
-          Todo convite cria uma conta de membro. Papéis como administrador, pastor, caixa e balcão ou professor só podem ser concedidos por um administrador em Pessoas e permissões.
+          Todo convite cria uma conta de membro, liberada depois da aprovação da gestão. Papéis como administrador, pastor, caixa e balcão ou professor só podem ser concedidos por um administrador em Pessoas e permissões.
         </p>
         <UAlert
           v-if="inviteStatus"
@@ -736,6 +737,8 @@ onMounted(async () => {
           :description="inviteStatus"
         />
       </UCard>
+
+      <AppPasswordCard />
 
       <UCard class="max-w-2xl border-error/30">
         <h2 class="font-semibold text-error">

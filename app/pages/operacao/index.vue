@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { todayInTimeZone } from '~/utils/birthdays'
 import { canOperateStore } from '~/utils/authorization'
 import { cashSelectionChanges } from '~/utils/storeCashSelection'
 import type { StoreProduct } from '~/utils/storeCart'
@@ -94,12 +95,7 @@ const paymentOptions = [
 ]
 const canStartCashDay = computed(() => selectionAvailable.value && !syncingProducts.value && !quickEntryBusy.value && availableProducts.value.some(product => cashDayProductIds.value.includes(product.id))
   && (closingMode.value === 'manual' || /^([01]\d|2[0-3]):[0-5]\d$/.test(autoCloseTime.value)))
-const todayParts = new Intl.DateTimeFormat('en-US', {
-  timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit'
-}).formatToParts(new Date())
-const todayPart = (type: string) => todayParts.find(part => part.type === type)?.value || ''
-const todayInSaoPaulo = `${todayPart('year')}-${todayPart('month')}-${todayPart('day')}`
-const isTodayCashDay = computed(() => cashDay.value?.business_date === todayInSaoPaulo)
+const isTodayCashDay = computed(() => cashDay.value?.business_date === todayInTimeZone())
 const assistantCanEdit = computed(() => cashDay.value?.status === 'open'
   || (cashDay.value?.status === 'preparing' && isTodayCashDay.value))
 const assistantStatus = computed(() => cashDay.value?.status === 'open'
@@ -123,7 +119,7 @@ async function loadOperation(silent = false) {
   if (!silent) loading.value = true
   if (cashFlowAvailable.value === null) {
     const { error } = await $supabase.rpc('sync_store_cash_day')
-    cashFlowAvailable.value = !error
+    cashFlowAvailable.value = error?.code !== 'PGRST202'
   } else if (cashFlowAvailable.value) await $supabase.rpc('sync_store_cash_day')
   const ordersQuery = cashFlowAvailable.value
     ? $supabase.from('store_orders').select('id, order_number, daily_order_number, daily_order_date, status, total_amount, created_at, updated_at, cash_day_id, note, buyer_name, order_source, store_order_items(product_id, quantity, unit_price, product:store_products(name))')
