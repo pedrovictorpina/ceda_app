@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { todayInTimeZone } from '~/utils/birthdays'
-import { buildRegistrationInvitationUrl, invitationDescription, type InvitationSource } from '~/utils/invitations'
+import { accountApi } from '~/utils/accountApi'
+import { buildPersonalRegistrationUrl, buildRegistrationInvitationUrl, invitationDescription, type InvitationSource } from '~/utils/invitations'
 
 definePageMeta({ middleware: 'auth' })
 useSeoMeta({ title: 'Perfil' })
@@ -35,6 +36,7 @@ const familyMemberToDelete = ref<FamilyMember | null>(null)
 const birthdayPeriod = ref<BirthdayPeriod>('today')
 const inviteImageOpen = ref(false)
 const familyInviteOpen = ref(false)
+const familyPersonalUrl = ref('')
 const inviteStatus = ref('')
 const familyForm = reactive({ id: '', name: '', relationship: '', birthDate: '', showInvitation: true })
 let familyLoadId = 0
@@ -181,11 +183,25 @@ async function saveFamilyMember() {
   familyStatus.value = familyForm.id ? 'Familiar atualizado.' : 'Familiar cadastrado.'
   resetFamilyForm()
   await loadFamilyMembers()
-  if (showInvitation) familyInviteOpen.value = true
+  if (showInvitation) await openFamilyInvite(payload)
 }
 
 function invitationUrl(source: InvitationSource = 'general') {
-  return buildRegistrationInvitationUrl(source)
+  return source === 'family' && familyPersonalUrl.value ? familyPersonalUrl.value : buildRegistrationInvitationUrl(source)
+}
+
+async function openFamilyInvite(member: { full_name: string, birth_date: string }) {
+  familyPersonalUrl.value = ''
+  familySaving.value = true
+  try {
+    const { token } = await accountApi<{ token: string }>('/api/drafts', { fullName: member.full_name, birthDate: member.birth_date })
+    familyPersonalUrl.value = buildPersonalRegistrationUrl(token)
+  } catch {
+    familyPersonalUrl.value = ''
+  } finally {
+    familySaving.value = false
+    familyInviteOpen.value = true
+  }
 }
 
 const generalInvitationUrl = computed(() => invitationUrl())
@@ -473,13 +489,6 @@ onMounted(async () => {
                 v-model="form.name"
                 class="w-full"
               />
-            </UFormField><UFormField label="E-mail">
-              <UInput
-                v-model="form.email"
-                type="email"
-                readonly
-                class="w-full"
-              />
             </UFormField><UFormField label="Telefone">
               <UInput
                 v-model="form.phone"
@@ -649,8 +658,8 @@ onMounted(async () => {
                   color="primary"
                   variant="ghost"
                   icon="i-lucide-link"
-                  :aria-label="`Copiar convite para ${member.full_name}`"
-                  @click="copyInvitation('family')"
+                  :aria-label="`Enviar cadastro para ${member.full_name}`"
+                  @click="openFamilyInvite(member)"
                 />
                 <UButton
                   color="neutral"
@@ -745,6 +754,8 @@ onMounted(async () => {
           @update:open="inviteStatus = ''"
         />
       </UCard>
+
+      <AppEmailCard />
 
       <AppPasswordCard />
 
@@ -877,7 +888,8 @@ onMounted(async () => {
           class="w-full"
         />
         <p class="mt-3 text-sm text-muted">
-          O cadastro inicia como membro. Apenas um administrador pode conceder outros papéis.
+          {{ familyPersonalUrl ? 'Este link é pessoal, já abre com os dados que você preencheu, vale por 7 dias e só pode ser usado uma vez.' : 'Este é o link geral: a pessoa preenche todos os dados.' }}
+          Cadastros da família esperam a aprovação da gestão.
         </p>
       </template>
       <template #footer>

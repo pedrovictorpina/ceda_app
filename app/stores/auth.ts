@@ -1,6 +1,7 @@
 import type { SessionProfile } from '~/types/domain'
 import type { User } from '@supabase/supabase-js'
 import type { RegistrationInput } from '~/utils/registration'
+import { accountApi } from '../utils/accountApi'
 import { birthdayProfileFields } from '../utils/birthdays'
 import { authErrorMessage, authFlowLink } from '../utils/authFlow'
 import { PasswordRecoveryGate } from '../utils/passwordRecovery'
@@ -109,13 +110,14 @@ export const useAuthStore = defineStore('auth', () => {
       profile.value = {
         id: data.user.id,
         name: row?.full_name || data.user.email || 'Membro',
-        email: row?.email || data.user.email || '',
+        email: data.user.email || row?.email || '',
         avatarUrl: row?.avatar_path || undefined,
         roles: normalizeSystemRoles(roleRows?.length ? roleRows.map(item => item.role) : ['member']),
         isApprovedGuardian: Boolean(guardianResult.data),
         isChildrenTeam: Boolean(teamResult.data),
         hasChildren: Boolean(childResult.count)
       }
+      if (row && row.email.toLowerCase() !== data.user.email?.toLowerCase()) void accountApi('/api/account/email').catch(() => undefined)
     } catch (error) {
       if (revision === hydrationRevision) {
         profile.value = null
