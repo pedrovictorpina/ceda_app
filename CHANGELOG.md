@@ -7,6 +7,7 @@
 - Contato e Social têm o link com todos os canais da igreja, e Social leva à gravação do Culto de Natal de 2026.
 - Células mostram o aviso de férias até 11/02/2027, e o pedido de visita só aceita datas a partir do retorno.
 - A gestão cadastra e edita grupos e ministérios, com descrição e liderança, em Grupos e ministérios.
+- Ícone da aba do navegador redondo, com o símbolo maior.
 - Início avisa das matrículas abertas da Escola de Crescimento, com inscrição pelo link oficial da igreja.
 
 ## 0.4.0 — 2026-12-23
