@@ -206,8 +206,8 @@ async function loadAgenda() {
   loading.value = true
   errorMessage.value = ''
   const [eventsResult, profilesResult, remindersResult] = await Promise.all([
-    $supabase.from('events').select('id, title, kind, starts_at, ends_at, location, description, responsible_id, community_id, ministry_id, cancelled_at, public_visibility, created_at').order('starts_at', { ascending: true }).limit(250),
-    $supabase.from('profiles').select('id, full_name, email').order('full_name', { ascending: true }).limit(250),
+    $supabase.from('events').select('id, title, kind, starts_at, ends_at, location, description, responsible_id, community_id, ministry_id, cancelled_at, public_visibility, created_at').order('starts_at', { ascending: false }).limit(1000),
+    $supabase.from('profiles').select('id, full_name, email').order('full_name', { ascending: true }).limit(1000),
     $supabase.from('event_reminders').select('event_id, lead, scheduled_for, cancelled_at').eq('user_id', userId)
   ])
   if (!userId || !isCurrentAccount(revision, userId)) return
@@ -215,7 +215,7 @@ async function loadAgenda() {
   if (eventsResult.error || profilesResult.error || remindersResult.error) {
     errorMessage.value = 'Não foi possível carregar toda a agenda. Confirme as permissões da sua sessão e tente novamente.'
   }
-  events.value = (eventsResult.data || []) as ChurchEvent[]
+  events.value = ((eventsResult.data || []) as ChurchEvent[]).reverse()
   profiles.value = (profilesResult.data || []) as ProfileOption[]
   reminders.value = (remindersResult.data || []) as ReminderRow[]
   loading.value = false

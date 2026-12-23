@@ -240,7 +240,7 @@ async function loadReport() {
   feedback.value = ''
   if (cashFlowAvailable.value === null) {
     const { error } = await $supabase.rpc('sync_store_cash_day')
-    cashFlowAvailable.value = !error
+    cashFlowAvailable.value = error?.code !== 'PGRST202'
   } else if (cashFlowAvailable.value) await $supabase.rpc('sync_store_cash_day')
   if (version !== reportLoadVersion) return
   if (selectedCashDayId.value && !cashFlowAvailable.value) {
@@ -259,7 +259,7 @@ async function loadReport() {
       return
     }
   } else cashDay.value = null
-  const endTimestamp = `${end}T23:59:59.999`
+  const endTimestamp = `${end}T23:59:59.999-03:00`
   const dayId = cashDay.value?.id
   async function fetchOrders() {
     const all: StoreOrder[] = []
@@ -267,7 +267,7 @@ async function loadReport() {
       const query = cashFlowAvailable.value
         ? $supabase!.from('store_orders').select('id, order_number, daily_order_number, daily_order_date, status, total_amount, created_at, payment_method, store_order_items(product_id, quantity, unit_price, product:store_products(name))')
         : $supabase!.from('store_orders').select('id, order_number, daily_order_number, daily_order_date, status, total_amount, created_at, store_order_items(product_id, quantity, unit_price, product:store_products(name))')
-      const filtered = dayId ? query.eq('cash_day_id', dayId) : query.gte('created_at', `${start}T00:00:00`).lte('created_at', endTimestamp)
+      const filtered = dayId ? query.eq('cash_day_id', dayId) : query.gte('created_at', `${start}T00:00:00-03:00`).lte('created_at', endTimestamp)
       const { data, error } = await filtered.order('created_at', { ascending: false }).order('id', { ascending: false }).range(offset, offset + 499)
       if (error) return { data: null, error }
       all.push(...(data as unknown as StoreOrder[]))
@@ -313,7 +313,7 @@ function downloadFile(content: BlobPart, fileName: string, type: string) {
   link.href = url
   link.download = fileName
   link.click()
-  URL.revokeObjectURL(url)
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
 function exportCsv() {

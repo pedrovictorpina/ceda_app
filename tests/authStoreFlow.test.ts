@@ -17,7 +17,7 @@ class MemoryStorage implements BrowserStorage {
 
 const user = (id: string) => ({ id, email: `${id}@example.test`, user_metadata: {} })
 type UserResult = { data: { user: ReturnType<typeof user> | null }, error: Error | null }
-function mockClient(userId = 'member-b', failingTable = '', storageReady?: () => Promise<void>) {
+function mockClient(userId = 'member-b', failingTable = '', storageReady?: () => Promise<void>, failure = 'connection failed') {
   const auth = {
     getUser: vi.fn(async (): Promise<UserResult> => ({ data: { user: user(userId) }, error: null })),
     signInWithPassword: vi.fn(async () => ({ error: null })),
@@ -31,7 +31,7 @@ function mockClient(userId = 'member-b', failingTable = '', storageReady?: () =>
     let id = userId
     const result = () => ({
       data: table === 'profiles' ? { id, full_name: `Pessoa ${id}`, email: `${id}@example.test` } : table === 'user_system_roles' ? [{ role: 'member' }] : null,
-      count: 0, error: failingTable === table ? new Error('connection failed') : null
+      count: 0, error: failingTable === table ? new Error(failure) : null
     })
     const query = {
       select: vi.fn(() => query),
@@ -77,6 +77,15 @@ describe('auth store identity and recovery', () => {
     await checking
     expect(store.loading).toBe(false)
     expect(store.profile?.id).toBe('member-b')
+  })
+
+  it('keeps a registration waiting for approval signed in without a profile', async () => {
+    mockClient('member-b', 'user_system_roles', undefined, 'registration_pending')
+    const store = useAuthStore()
+    await store.signIn('member-b@example.test', 'Senha1234')
+    expect(store.approvalPending).toBe(true)
+    expect(store.profile).toBeNull()
+    expect(store.loading).toBe(false)
   })
 
   it('clears loading and stale profile instead of silently substituting member permissions on query failure', async () => {

@@ -61,7 +61,7 @@ onMounted(() => {
           aria-label="Mês anterior"
           @click="moveMonth(-1)"
         />
-        <h2 class="min-w-36 px-2 text-center font-semibold capitalize">
+        <h2 class="min-w-36 px-2 text-center font-semibold first-letter:uppercase">
           {{ calendarTitle }}
         </h2>
         <UButton

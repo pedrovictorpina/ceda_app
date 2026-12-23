@@ -159,8 +159,11 @@ export async function fetchStoreQueue(client: SupabaseClient): Promise<StoreQueu
 }
 
 export async function fetchPendingMemberships(client: SupabaseClient): Promise<number> {
-  return unwrapCount(await client.from('community_memberships')
-    .select('user_id', { count: 'exact', head: true }).eq('status', 'pending'))
+  const [memberships, registrations] = await Promise.all([
+    client.from('community_memberships').select('user_id', { count: 'exact', head: true }).eq('status', 'pending'),
+    client.from('member_approvals').select('user_id', { count: 'exact', head: true }).eq('status', 'pending')
+  ])
+  return unwrapCount(memberships) + (registrations.count ?? 0)
 }
 
 export async function fetchPastoralPrayers(client: SupabaseClient): Promise<number> {

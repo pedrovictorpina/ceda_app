@@ -40,6 +40,7 @@ export function usePublishedEditorial() {
   async function latest(type: EditorialContentType) {
     return read<PublishedEditorialItem | null>(() => published(type)
       .order('message_date', { ascending: false })
+      .order('publish_at', { ascending: false })
       .limit(1)
       .maybeSingle(), null)
   }

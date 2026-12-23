@@ -53,7 +53,7 @@ function memberships(count: number): AttentionItem {
     id: 'memberships',
     icon: 'i-lucide-user-round-plus',
     title: plural(count, 'solicitação de participação', 'solicitações de participação'),
-    detail: 'Aprove ou recuse a entrada nas comunidades.',
+    detail: 'Aprove ou recuse cadastros e entradas nas comunidades.',
     to: '/admin/pessoas?view=pending',
     tone: 'warning',
     count
