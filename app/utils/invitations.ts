@@ -3,15 +3,20 @@ export const INVITATION_PRODUCTION_ORIGIN = 'https://ceda-app-beige.vercel.app'
 
 export type InvitationSource = 'general' | 'family'
 
-export function buildRegistrationInvitationUrl(source: InvitationSource = 'general') {
+export function buildRegistrationInvitationUrl(source: InvitationSource = 'general', expiresAt?: Date) {
   const url = new URL('/cadastro', INVITATION_PRODUCTION_ORIGIN)
   url.searchParams.set('convite', INVITATION_CODE)
   if (source === 'family') url.searchParams.set('origem', 'familia')
+  if (expiresAt) url.searchParams.set('ate', String(Math.floor(expiresAt.getTime() / 1000)))
   return url.toString()
 }
 
 export function isRegistrationInvitation(query: Record<string, unknown>) {
   return query.convite === INVITATION_CODE
+}
+
+export function isInvitationExpired(query: Record<string, unknown>) {
+  return query.ate !== undefined && !(Number(query.ate) * 1000 > Date.now())
 }
 
 export function invitationDescription(source: InvitationSource) {

@@ -305,6 +305,8 @@ onUnmounted(() => {
       color="neutral"
       variant="subtle"
       :description="feedback"
+      close
+      @update:open="feedback = ''"
     />
 
     <div
@@ -343,6 +345,8 @@ onUnmounted(() => {
             color="neutral"
             variant="subtle"
             :description="feedback"
+            close
+            @update:open="feedback = ''"
           />
           <template v-if="quickEntryOpen && cashDay && assistantCanEdit">
             <StoreQuickEntry
@@ -560,6 +564,8 @@ onUnmounted(() => {
               color="neutral"
               variant="subtle"
               :description="feedback"
+              close
+              @update:open="feedback = ''"
             />
             <StoreQuickEntry
               v-if="quickEntryEnabled && isTodayCashDay"
@@ -572,9 +578,8 @@ onUnmounted(() => {
               @busy="quickEntryBusy = $event"
               @saved="loadOperation(true)"
             />
-            <UAlert
-              color="info"
-              variant="subtle"
+            <AppNotice
+              id="reposicao"
               title="Reposição com o caixa aberto"
               description="Você pode repor no estoque os produtos selecionados aqui enquanto o caixa estiver aberto. Eles continuarão disponíveis para venda."
             />

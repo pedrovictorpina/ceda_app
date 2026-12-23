@@ -331,7 +331,6 @@ onMounted(loadPeople)
 
 <template>
   <div class="pb-20">
-    <AdminNewMember @created="loadPeople" />
     <BrandLoadingStatus
       v-if="savingRequest || savingRole"
       label="Atualizando permissões…"
@@ -348,9 +347,8 @@ onMounted(loadPeople)
       label="Carregando pessoas…"
     />
 
-    <UAlert
-      color="primary"
-      variant="subtle"
+    <AppNotice
+      id="pessoas"
       title="Permissões administrativas protegidas"
       description="As alterações de acesso passam a valer quando a pessoa renovar a sessão."
     />
@@ -362,6 +360,8 @@ onMounted(loadPeople)
       variant="subtle"
       :title="loadError ? 'Não foi possível concluir o carregamento' : undefined"
       :description="loadError || feedback"
+      close
+      @update:open="loadError = ''; feedback = ''"
     />
 
     <section
@@ -544,7 +544,7 @@ onMounted(loadPeople)
         </div>
       </div>
 
-      <div class="mt-3 flex justify-end">
+      <div class="mt-3 flex justify-end gap-2">
         <UButton
           label="Filtros"
           icon="i-lucide-sliders-horizontal"
@@ -552,6 +552,7 @@ onMounted(loadPeople)
           variant="outline"
           @click="filtersOpen = true"
         />
+        <AdminNewMember @created="loadPeople" />
       </div>
       <UModal
         v-model:open="filtersOpen"
@@ -804,6 +805,8 @@ onMounted(loadPeople)
             v-if="feedback"
             color="neutral"
             :description="feedback"
+            close
+            @update:open="feedback = ''"
           />
         </div>
       </template>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildRegistrationInvitationUrl, invitationDescription, isRegistrationInvitation } from '../app/utils/invitations'
+import { buildRegistrationInvitationUrl, invitationDescription, isInvitationExpired, isRegistrationInvitation } from '../app/utils/invitations'
 
 describe('registration invitations', () => {
   it('builds a fixed production registration invitation link without personal data', () => {
@@ -15,5 +15,13 @@ describe('registration invitations', () => {
     expect(isRegistrationInvitation({ convite: 'ceda' })).toBe(true)
     expect(isRegistrationInvitation({ convite: 'alterado' })).toBe(false)
     expect(isRegistrationInvitation({})).toBe(false)
+  })
+
+  it('expires temporary invitations only after the chosen moment', () => {
+    const query = (offset: number) => Object.fromEntries(new URL(buildRegistrationInvitationUrl('general', new Date(Date.now() + offset))).searchParams)
+    expect(isInvitationExpired(query(60_000))).toBe(false)
+    expect(isInvitationExpired(query(-60_000))).toBe(true)
+    expect(isInvitationExpired({ convite: 'ceda' })).toBe(false)
+    expect(isInvitationExpired({ ate: 'alterado' })).toBe(true)
   })
 })

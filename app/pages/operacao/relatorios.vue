@@ -459,6 +459,8 @@ watch(selectedCashDayId, () => {
           color="warning"
           variant="subtle"
           :description="feedback"
+          close
+          @update:open="feedback = ''"
         />
         <section class="apple:rounded-3xl classic:rounded-2xl border border-default apple:bg-default classic:bg-elevated/30 p-4 shadow-sm sm:p-5">
           <div class="flex flex-col justify-between gap-4 xl:flex-row xl:items-end">
@@ -574,13 +576,14 @@ watch(selectedCashDayId, () => {
       color="warning"
       variant="subtle"
       :description="feedback"
+      close
+      @update:open="feedback = ''"
     />
 
-    <UAlert
+    <AppNotice
       v-if="cashDay"
+      id="lancamentos"
       class="mt-5"
-      color="neutral"
-      variant="subtle"
       description="Os lançamentos financeiros são agrupados por data e estão disponíveis em Outros períodos."
     />
     <USkeleton

@@ -99,9 +99,9 @@ onMounted(loadGroups)
       description="Encontre um lugar para participar e servir. A liderança analisa os pedidos de entrada; acompanhe a resposta aqui."
       icon="i-lucide-users"
     />
-    <UAlert
+    <AppNotice
+      id="celulas"
       class="mb-5"
-      color="neutral"
       title="Procurando um encontro nas casas?"
       description="As células têm encontros, líderes e pedidos de visita em uma área própria."
       :actions="[{ label: 'Encontrar uma célula', to: '/celulas', variant: 'soft' }]"

@@ -365,9 +365,8 @@ useCreateFromQuery(openCreate)
       label="Carregando conteúdo…"
     />
 
-    <UAlert
-      color="primary"
-      variant="subtle"
+    <AppNotice
+      id="conteudo"
       title="Notificações com preferência respeitada"
       description="Ao publicar agora, os avisos internos são criados somente para quem manteve as notificações habilitadas no perfil. Agendamentos não enviam aviso antecipado."
     />
@@ -379,6 +378,8 @@ useCreateFromQuery(openCreate)
       variant="subtle"
       :title="errorMessage ? 'Não foi possível concluir' : 'Conteúdo atualizado'"
       :description="errorMessage || feedback"
+      close
+      @update:open="errorMessage = ''; feedback = ''"
     />
 
     <section class="essencial-kpis mt-4 grid grid-cols-3 gap-2 sm:mt-6 sm:gap-4">
@@ -628,6 +629,8 @@ useCreateFromQuery(openCreate)
             variant="soft"
             title="Confira antes de salvar"
             :description="errorMessage"
+            close
+            @update:open="errorMessage = ''"
           />
           <UButton
             type="button"

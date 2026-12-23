@@ -360,9 +360,8 @@ useCreateFromQuery(openCreate)
       label="Carregando agenda…"
     />
 
-    <UAlert
-      color="primary"
-      variant="subtle"
+    <AppNotice
+      id="agenda"
       title="Preferências de aviso da sua conta"
       description="Os eventos aparecem na agenda dos membros. Cultos marcados como públicos também aparecem para visitantes. As preferências de aviso abaixo pertencem apenas à sua conta; adicione o evento ao seu calendário para receber um alerta."
     />
@@ -374,6 +373,8 @@ useCreateFromQuery(openCreate)
       variant="subtle"
       :title="errorMessage ? 'Não foi possível concluir' : 'Agenda atualizada'"
       :description="errorMessage || feedback"
+      close
+      @update:open="errorMessage = ''; feedback = ''"
     />
 
     <section class="essencial-kpis mt-4 grid grid-cols-3 gap-2 sm:mt-6 sm:gap-4">

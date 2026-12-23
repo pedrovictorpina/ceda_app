@@ -420,6 +420,8 @@ onUnmounted(() => {
       color="neutral"
       variant="subtle"
       :description="feedback"
+      close
+      @update:open="feedback = ''"
     />
     <div
       v-if="loading && canManageInventory"
@@ -477,6 +479,8 @@ onUnmounted(() => {
               color="error"
               variant="subtle"
               :description="feedback"
+              close
+              @update:open="feedback = ''"
             />
             <h3 class="font-semibold">
               Dados do produto
@@ -822,6 +826,8 @@ onUnmounted(() => {
               color="neutral"
               variant="subtle"
               :description="feedback"
+              close
+              @update:open="feedback = ''"
             />
             <div class="rounded-xl border border-default bg-elevated/40 p-4">
               <p class="text-sm text-muted">

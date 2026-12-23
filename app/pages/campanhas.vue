@@ -38,9 +38,9 @@ onMounted(load)
       description="Iniciativas e necessidades publicadas pela equipe da CEDA."
       icon="i-lucide-hand-coins"
     />
-    <UAlert
+    <AppNotice
+      id="campanhas"
       class="mb-6"
-      color="neutral"
       variant="soft"
       icon="i-lucide-info"
       title="Como participar"

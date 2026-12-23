@@ -4,7 +4,11 @@ import { buildRegistrationInvitationUrl, INVITATION_PRODUCTION_ORIGIN, invitatio
 
 const emit = defineEmits<{ created: [] }>()
 const toast = useToast()
-const inviteUrl = buildRegistrationInvitationUrl()
+const temporary = ref(false)
+const expiresAt = ref('')
+const expiry = computed(() => temporary.value ? new Date(expiresAt.value) : undefined)
+const inviteError = computed(() => expiry.value && !(expiry.value.getTime() > Date.now()) ? 'Escolha uma data e um horário no futuro.' : '')
+const inviteUrl = computed(() => inviteError.value ? '' : buildRegistrationInvitationUrl('general', expiry.value))
 const inviteOpen = ref(false)
 const imageOpen = ref(false)
 const formOpen = ref(false)
@@ -14,7 +18,7 @@ const access = ref('')
 const form = reactive({ fullName: '', email: '', phone: '' })
 const items = [
   { label: 'Cadastrar membro', icon: 'i-lucide-user-round-plus', onSelect: openForm },
-  { label: 'Link de autocadastro', icon: 'i-lucide-link', onSelect: () => { inviteOpen.value = true } }
+  { label: 'Convidar por link', icon: 'i-lucide-link', onSelect: openInvite }
 ]
 
 function openForm() {
@@ -22,6 +26,13 @@ function openForm() {
   access.value = ''
   errorMessage.value = ''
   formOpen.value = true
+}
+
+function openInvite() {
+  temporary.value = false
+  const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000)
+  expiresAt.value = new Date(tomorrow.getTime() - tomorrow.getTimezoneOffset() * 60 * 1000).toISOString().slice(0, 16)
+  inviteOpen.value = true
 }
 
 async function copy(text: string) {
@@ -65,13 +76,13 @@ async function save() {
   <div>
     <UDropdownMenu
       :items="items"
-      :content="{ side: 'top', align: 'end' }"
+      :content="{ align: 'end' }"
       :ui="{ item: 'min-h-11 items-center' }"
     >
       <UButton
         icon="i-lucide-plus"
         label="Novo membro"
-        class="hide-while-typing fixed bottom-(--app-action-bottom) right-[max(1rem,env(safe-area-inset-right))] z-30 min-h-14 rounded-full px-5 shadow-xl md:bottom-6 md:right-8"
+        class="hide-while-typing max-md:fixed max-md:bottom-(--app-action-bottom) max-md:right-[max(1rem,env(safe-area-inset-right))] max-md:z-30 max-md:min-h-14 max-md:rounded-full max-md:px-5 max-md:shadow-xl"
       />
     </UDropdownMenu>
 
@@ -162,16 +173,35 @@ async function save() {
 
     <UModal
       v-model:open="inviteOpen"
-      title="Link de autocadastro"
+      title="Convidar por link"
       description="Quem se cadastrar por ele aparece em Pessoas e só entra depois da aprovação."
     >
       <template #body>
-        <UInput
-          :model-value="inviteUrl"
-          readonly
-          aria-label="Link de autocadastro"
-          class="w-full"
-        />
+        <div class="space-y-4">
+          <URadioGroup
+            v-model="temporary"
+            legend="Validade do link"
+            :items="[{ label: 'Permanente', value: false }, { label: 'Temporário', value: true }]"
+            orientation="horizontal"
+          />
+          <UFormField
+            v-if="temporary"
+            label="Expira em"
+            :error="inviteError"
+          >
+            <UInput
+              v-model="expiresAt"
+              type="datetime-local"
+              class="w-full"
+            />
+          </UFormField>
+          <UInput
+            :model-value="inviteUrl"
+            readonly
+            aria-label="Link de convite"
+            class="w-full"
+          />
+        </div>
       </template>
       <template #footer>
         <div class="flex w-full flex-wrap justify-end gap-2">
@@ -179,6 +209,7 @@ async function save() {
             color="neutral"
             variant="outline"
             icon="i-lucide-qr-code"
+            :disabled="!inviteUrl"
             label="QR Code"
             @click="inviteOpen = false; imageOpen = true"
           />
@@ -186,11 +217,13 @@ async function save() {
             color="neutral"
             variant="outline"
             icon="i-lucide-copy"
+            :disabled="!inviteUrl"
             label="Copiar"
             @click="copy(inviteUrl)"
           />
           <UButton
             icon="i-lucide-share-2"
+            :disabled="!inviteUrl"
             label="Compartilhar"
             @click="share({ text: invitationDescription('general'), url: inviteUrl })"
           />

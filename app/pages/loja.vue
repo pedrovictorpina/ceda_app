@@ -279,6 +279,8 @@ onUnmounted(() => {
       variant="subtle"
       icon="i-lucide-wifi-off"
       :description="feedback"
+      close
+      @update:open="feedback = ''"
     />
 
     <section

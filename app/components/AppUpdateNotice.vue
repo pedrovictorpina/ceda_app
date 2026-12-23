@@ -2,7 +2,16 @@
 import { useRegisterSW } from 'virtual:pwa-register/vue'
 import { ref } from 'vue'
 
-const { needRefresh, updateServiceWorker } = useRegisterSW()
+const { needRefresh, updateServiceWorker } = useRegisterSW({
+  onRegisteredSW(_url, registration) {
+    if (!registration) return
+    const check = () => {
+      if (document.visibilityState === 'visible') registration.update().catch(() => undefined)
+    }
+    document.addEventListener('visibilitychange', check)
+    setInterval(check, 5 * 60 * 1000)
+  }
+})
 const updating = ref(false)
 const postponed = ref(false)
 
