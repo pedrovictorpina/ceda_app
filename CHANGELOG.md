@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.2 — 2026-12-27
+
+- A tela de carregamento usa a logo original da CEDA, com o coração pulsando e a chama em movimento.
+
 ## 0.6.1 — 2026-12-27
 
 - Página inicial, Início e Horários de Culto avisam que não haverá culto no domingo, 03/01/2027. O aviso some sozinho depois dessa data.
