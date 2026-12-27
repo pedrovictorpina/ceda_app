@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.1 — 2026-12-27
+
+- Página inicial, Início e Horários de Culto avisam que não haverá culto no domingo, 03/01/2027. O aviso some sozinho depois dessa data.
+- Início avisa que os livros “A Guerra do Coração”, de Leandro Schubert, já chegaram.
+- Início mostra o horário do Culto de Celebração em Próximos encontros e, como Horários de Culto, leva às transmissões no YouTube.
+
 ## 0.6.0 — 2026-12-23
 
 - A gestão inicia o cadastro de alguém e envia um link pessoal, de uso único e válido por 7 dias, para a pessoa completar os dados e criar a senha. Ela já entra aprovada.

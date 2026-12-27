@@ -2,7 +2,7 @@
 import type { PublishedEditorialItem } from '~/composables/usePublishedEditorial'
 import { editorialPreview } from '~/utils/editorial'
 import { formatAgendaDate, formatEditorialDate } from '~/utils/churchAgenda'
-import { CHURCH_LINKS_URL } from '~/utils/officialContact'
+import { CHURCH_LINKS_URL, CHURCH_SERVICE } from '~/utils/officialContact'
 
 definePageMeta({ middleware: 'auth' })
 useSeoMeta({ title: 'Início' })
@@ -11,6 +11,7 @@ const auth = useAuthStore()
 const firstName = computed(() => auth.profile?.name?.split(' ')[0] || 'bem-vindo')
 const editorial = usePublishedEditorial()
 const agenda = useChurchAgenda()
+const { youtube } = useOfficialLinks()
 const message = ref<PublishedEditorialItem | null>(null)
 const currentMessage = computed(() => message.value ? editorialPreview(message.value) : null)
 async function loadMessage() {
@@ -36,6 +37,14 @@ onMounted(() => {
     >
       Olá, {{ firstName }}
     </h1>
+    <AppNoServiceNotice />
+    <AppNotice
+      id="livro-a-guerra-do-coracao"
+      class="mb-5"
+      icon="i-lucide-book-open"
+      title="“A Guerra do Coração”: os livros já chegaram!"
+      description="Ainda não garantiu o seu? Adquira já o seu exemplar do livro de Leandro Schubert."
+    />
     <AppNotice
       id="escola-de-crescimento"
       class="mb-5"
@@ -109,11 +118,14 @@ onMounted(() => {
           </p>
         </div>
       </UCard>
-      <UCard>
+      <UCard :ui="{ footer: 'flex flex-wrap gap-2' }">
         <template #header>
           <h2 class="font-semibold">
             Próximos encontros
           </h2>
+          <p class="mt-1 text-sm text-muted">
+            {{ CHURCH_SERVICE }}
+          </p>
         </template>
         <p
           v-if="agenda.loading.value"
@@ -159,6 +171,15 @@ onMounted(() => {
             color="neutral"
             variant="outline"
             label="Ver agenda completa"
+          />
+          <UButton
+            :to="`${youtube}/streams`"
+            target="_blank"
+            rel="noopener noreferrer"
+            color="neutral"
+            variant="outline"
+            icon="i-lucide-youtube"
+            label="Assistir no YouTube"
           />
         </template>
       </UCard>
