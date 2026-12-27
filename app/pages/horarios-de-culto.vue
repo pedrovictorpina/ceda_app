@@ -5,7 +5,7 @@ import { CHURCH_SERVICE } from '~/utils/officialContact'
 definePageMeta({ layout: 'institutional' })
 useSeoMeta({ title: 'Horários de Culto' })
 const { events, loading, errorMessage, load } = useChurchAgenda(true)
-const { address, map } = useOfficialLinks()
+const { address, map, youtube } = useOfficialLinks()
 onMounted(() => load())
 const visitTips = [
   { title: 'Chegue com tranquilidade', text: 'Se for sua primeira vez, chegar 15 minutos antes ajuda a conhecer o espaço.', icon: 'i-lucide-clock' },
@@ -20,6 +20,17 @@ const visitTips = [
       title="Horários de Culto"
       :description="`${CHURCH_SERVICE}. Veja também a programação publicada, no horário de Brasília.`"
       icon="i-lucide-clock-3"
+    />
+    <AppNoServiceNotice />
+    <UButton
+      class="mb-5"
+      :to="`${youtube}/streams`"
+      target="_blank"
+      rel="noopener noreferrer"
+      color="neutral"
+      variant="outline"
+      icon="i-lucide-youtube"
+      label="Assistir no YouTube"
     />
     <p
       v-if="loading"

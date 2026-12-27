@@ -55,6 +55,7 @@ const highlights = [
       </div>
     </SceneFrame>
     <section class="mx-auto max-w-6xl px-4 pt-8">
+      <AppNoServiceNotice />
       <UCard>
         <div class="p-2 sm:p-4">
           <UBadge label="Próximo culto" />
