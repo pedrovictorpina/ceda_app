@@ -37,22 +37,22 @@ onMounted(() => {
     >
       Olá, {{ firstName }}
     </h1>
-    <AppNoServiceNotice />
-    <AppNotice
-      id="livro-a-guerra-do-coracao"
-      class="mb-5"
-      icon="i-lucide-book-open"
-      title="“A Guerra do Coração”: os livros já chegaram!"
-      description="Ainda não garantiu o seu? Adquira já o seu exemplar do livro de Leandro Schubert."
-    />
-    <AppNotice
-      id="escola-de-crescimento"
-      class="mb-5"
-      icon="i-lucide-graduation-cap"
-      title="Escola de Crescimento: matrículas abertas"
-      description="“Sem conhecimento não há revelação.”"
-      :actions="[{ label: 'Quero me inscrever', to: CHURCH_LINKS_URL, target: '_blank' }]"
-    />
+    <AppNoticeStack>
+      <AppNoServiceNotice />
+      <AppNotice
+        id="livro-a-guerra-do-coracao"
+        icon="i-lucide-book-open"
+        title="“A Guerra do Coração”: os livros já chegaram!"
+        description="Ainda não garantiu o seu? Adquira já o seu exemplar do livro de Leandro Schubert."
+      />
+      <AppNotice
+        id="escola-de-crescimento"
+        icon="i-lucide-graduation-cap"
+        title="Escola de Crescimento: matrículas abertas"
+        description="“Sem conhecimento não há revelação.”"
+        :actions="[{ label: 'Quero me inscrever', to: CHURCH_LINKS_URL, target: '_blank' }]"
+      />
+    </AppNoticeStack>
     <div class="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
       <UCard
         :class="appearance === 'classic' ? 'border-primary/20' : 'church-feature relative isolate'"
