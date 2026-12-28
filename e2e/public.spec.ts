@@ -21,7 +21,7 @@ test('protected routes redirect signed-out visitors to login', async ({ page }) 
   const protectedRoutes = [
     '/inicio', '/palavra-do-dia', '/noticias', '/comunidade', '/oracao',
     '/eventos', '/feed', '/galeria', '/campanhas', '/social', '/notificacoes', '/celulas',
-    '/sementinhas', '/sementinhas/turmas', '/ovelhinhas', '/perfil', '/design-system', '/admin', '/operacao/financeiro'
+    '/sementinhas', '/sementinhas/turmas', '/ovelhinhas', '/perfil', '/design-system', '/escola-de-crescimento', '/admin', '/operacao/financeiro'
   ]
 
   for (const path of protectedRoutes) {

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.0 — 2026-12-28
+
+- O menu do membro ganha **Escola de Crescimento**, com a página das matrículas e o caminho para a inscrição.
+
 ## 0.7.0 — 2026-12-28
 
 - Ao abrir o aplicativo e trocar de página, a logo aparece grande e encolhe até o topo quando termina de carregar.

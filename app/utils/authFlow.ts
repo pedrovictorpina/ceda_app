@@ -2,7 +2,7 @@ const memberRoutes = new Set([
   '/inicio', '/palavra-do-dia', '/noticias', '/galeria', '/social', '/eventos', '/loja',
   '/sementinhas', '/sementinhas/turmas', '/ovelhinhas', '/celulas', '/comunidade', '/feed',
   '/oracao', '/aniversariantes', '/perfil', '/notificacoes', '/salvos', '/sobre', '/contato',
-  '/horarios-de-culto', '/campanhas', '/privacidade', '/design-system', '/admin', '/admin/pessoas',
+  '/horarios-de-culto', '/escola-de-crescimento', '/campanhas', '/privacidade', '/design-system', '/admin', '/admin/pessoas',
   '/admin/agenda', '/admin/conteudo', '/admin/auditoria', '/operacao', '/operacao/estoque', '/operacao/financeiro', '/operacao/relatorios'
 ])
 

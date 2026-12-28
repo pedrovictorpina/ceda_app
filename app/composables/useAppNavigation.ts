@@ -55,6 +55,7 @@ const memberItems: NavigationItem[] = [
   { label: 'Mural da comunidade', shortLabel: 'Mural', icon: 'i-lucide-messages-square', to: '/feed', group: 'community', keywords: ['feed', 'conversas', 'comentários'] },
   { label: 'Oração', icon: 'i-lucide-heart', to: '/oracao', group: 'community', keywords: ['motivos de oração', 'pedidos'] },
   { label: 'Aniversariantes', icon: 'i-lucide-cake', to: '/aniversariantes', group: 'community' },
+  { label: 'Escola de Crescimento', icon: 'i-lucide-graduation-cap', to: '/escola-de-crescimento', group: 'church', keywords: ['curso', 'aulas', 'matrícula', 'inscrição'] },
   { label: 'A Igreja', icon: 'i-lucide-landmark', to: '/horarios-de-culto', group: 'church', matches: ['/sobre', '/contato', '/campanhas'], keywords: ['Horários de Culto', 'Sobre Nós', 'Fale Conosco', 'Campanhas', 'contato'] },
   { label: 'Operação da loja', shortLabel: 'Operação', icon: 'i-lucide-package-check', to: '/operacao', group: 'operations', requires: 'store_operator', keywords: ['caixa', 'estoque', 'relatórios', 'atendimento'] }
 ]
