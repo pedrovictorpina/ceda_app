@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import type { ReminderLead } from '~/types/domain'
+import type { EventKind, ReminderLead } from '~/types/domain'
+import type { AgendaEvent } from '~/utils/churchAgenda'
 import { agendaDateKey, calendarMonthCells, downloadEventCalendar, eventKindLabels, eventsForMonth, formatAgendaDate } from '~/utils/churchAgenda'
 
 definePageMeta({ middleware: 'auth' })
@@ -17,7 +18,15 @@ const calendarTitle = computed(() => new Intl.DateTimeFormat('pt-BR', { month: '
 const monthDays = computed(() => calendarMonthCells(year.value, month.value))
 const filteredEvents = computed(() => eventsForMonth(events.value, year.value, month.value, filter.value))
 const visibleEvents = computed(() => view.value === 'month' && selectedDate.value ? filteredEvents.value.filter(event => agendaDateKey(event.starts_at) === selectedDate.value) : filteredEvents.value)
-const countOn = (key: string) => filteredEvents.value.filter(event => agendaDateKey(event.starts_at) === key).length
+const eventsOn = (key: string) => filteredEvents.value.filter(event => agendaDateKey(event.starts_at) === key)
+const kindColors: Record<EventKind, string> = {
+  service: 'bg-green-500/20 hover:bg-green-500/30 text-green-900 dark:text-green-200',
+  event: 'bg-blue-500/20 hover:bg-blue-500/30 text-blue-900 dark:text-blue-200',
+  meeting: 'bg-yellow-500/25 hover:bg-yellow-500/35 text-yellow-900 dark:text-yellow-200',
+  rehearsal: 'bg-violet-500/20 hover:bg-violet-500/30 text-violet-900 dark:text-violet-200',
+  activity: 'bg-teal-500/20 hover:bg-teal-500/30 text-teal-900 dark:text-teal-200'
+}
+const eventColor = (event?: AgendaEvent) => event && (event.title.startsWith('Não haverá') ? 'bg-red-500/20 hover:bg-red-500/30 text-red-900 dark:text-red-200' : kindColors[event.kind])
 const filterItems = [{ label: 'Todos os tipos', value: 'all' }, ...Object.entries(eventKindLabels).map(([value, label]) => ({ value, label }))]
 const leadItems = [{ label: '1 hora antes', value: 'hour' }, { label: '1 dia antes', value: 'day' }, { label: '1 semana antes', value: 'week' }]
 
@@ -151,21 +160,21 @@ onMounted(() => {
             :variant="selectedDate === cell.key ? 'solid' : 'ghost'"
             :color="selectedDate === cell.key ? 'primary' : 'neutral'"
             :aria-pressed="selectedDate === cell.key"
-            :aria-label="`${cell.day} de ${calendarTitle}: ${countOn(cell.key)} encontro(s)`"
-            :class="cell.key === today ? 'ring-1 ring-primary' : ''"
+            :aria-label="`${cell.day} de ${calendarTitle}: ${eventsOn(cell.key).map(event => event.title).join(', ') || 'nenhum encontro'}`"
+            :class="[cell.key === today && 'ring-2 ring-primary', selectedDate !== cell.key && eventColor(eventsOn(cell.key)[0])]"
             class="relative min-h-14 min-w-0 justify-center px-0 pb-4"
             @click="selectedDate = selectedDate === cell.key ? '' : cell.key"
           >
             {{ cell.day }}
             <span
-              v-if="countOn(cell.key)"
+              v-if="eventsOn(cell.key).length"
               class="absolute bottom-2 size-1.5 rounded-full bg-current"
               aria-hidden="true"
             />
           </UButton>
         </div>
         <p class="mt-3 text-sm text-muted">
-          Os pontos indicam encontros. Toque em um dia para consultar os detalhes abaixo.
+          Os dias coloridos têm encontros, na cor de cada tipo. Toque em um deles para consultar os detalhes abaixo.
         </p>
         <UButton
           v-if="selectedDate"
@@ -201,22 +210,24 @@ onMounted(() => {
         </UFormField>
       </div>
       <section
-        class="essencial-list space-y-4"
+        class="grid gap-4 lg:grid-cols-2 xl:grid-cols-3"
         aria-live="polite"
         aria-label="Encontros encontrados"
       >
         <UCard
           v-for="event in visibleEvents"
           :key="event.id"
+          :ui="{ body: 'h-full' }"
         >
-          <div class="flex flex-col justify-between gap-5 lg:flex-row">
+          <div class="flex h-full flex-col justify-between gap-5">
             <div class="min-w-0">
               <div class="flex flex-wrap items-center gap-2">
                 <h3 class="text-lg font-semibold">
                   {{ event.title }}
                 </h3><UBadge
                   color="neutral"
-                  variant="subtle"
+                  variant="soft"
+                  :class="eventColor(event)"
                   :label="eventKindLabels[event.kind]"
                 />
               </div>
@@ -233,7 +244,7 @@ onMounted(() => {
                 {{ event.description }}
               </p>
             </div>
-            <div class="flex shrink-0 flex-col gap-2 lg:w-56 essencial:lg:w-64">
+            <div class="flex shrink-0 flex-col gap-2">
               <UButton
                 color="neutral"
                 variant="outline"
@@ -262,7 +273,7 @@ onMounted(() => {
         </UCard>
         <UCard
           v-if="!visibleEvents.length"
-          class="py-6 text-center"
+          class="col-span-full py-6 text-center"
         >
           <UIcon
             name="i-lucide-calendar-x-2"
