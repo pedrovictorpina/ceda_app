@@ -1,17 +1,21 @@
 <script setup lang="ts">
+import { enabledThemes } from '~/utils/cedaAppearance'
+import type { CedaTheme } from '~/utils/cedaAppearance'
+
 const { opacity, allowTransparency } = useGlassAppearance()
 const opacityId = useId()
 const theme = useCedaTheme()
 const appearance = useCedaAppearance()
-const options = [
+const options = ([
   { label: 'iOS 27', value: 'ios27', description: 'Liquid Glass, com transparência ajustável.' },
   { label: 'Padrão', value: 'classic', description: 'Visual anterior do CEDA, sem efeito de vidro.' },
   { label: 'Essencial', value: 'essencial', description: 'Direto e compacto, com bordas finas e as cores do CEDA.' }
-]
+] satisfies { label: string, value: CedaTheme, description: string }[]).filter(option => enabledThemes.includes(option.value))
 </script>
 
 <template>
   <UPopover
+    v-if="options.length > 1"
     :content="{ align: 'end', sideOffset: 10 }"
     :ui="{ content: 'w-72 max-w-[calc(100vw-2rem)] p-4' }"
   >

@@ -3,7 +3,7 @@ import type { CedaAppearance, CedaTheme } from '~/utils/cedaAppearance'
 
 export function useCedaTheme() {
   const saved = useCookie<CedaTheme>('ceda-appearance', {
-    default: () => 'ios27',
+    default: () => 'classic',
     maxAge: 365 * 24 * 60 * 60,
     path: '/',
     sameSite: 'lax'
