@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.2 — 2026-12-28
+
+- Os avisos do Início ficam empilhados, com um toque para ver todos, e ocupam menos espaço no celular.
+
 ## 0.10.1 — 2026-12-28
 
 - O aplicativo usa só o tema Padrão, também para quem tinha escolhido outro. O modo claro e escuro continua.
