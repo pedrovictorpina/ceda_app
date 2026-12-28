@@ -65,7 +65,7 @@ function select(index: number) {
       :content="false"
       :ui="{ trigger: 'min-h-11 flex-1' }"
     />
-    <div class="mt-4 grid items-center gap-4 sm:grid-cols-2">
+    <div class="mt-4 grid items-start gap-4 sm:grid-cols-2">
       <div class="relative sm:pr-10">
         <svg
           viewBox="0 0 240 340"
