@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.1 — 2026-12-28
+
+- O aplicativo usa só o tema Padrão, também para quem tinha escolhido outro. O modo claro e escuro continua.
+
 ## 0.10.0 — 2026-12-28
 
 - A janela de instalar o aplicativo ganha um tutorial animado, com os passos no iPhone e no Android. Ela abre no aparelho da pessoa e acompanha a versão do Safari.
