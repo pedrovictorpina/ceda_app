@@ -58,7 +58,7 @@ useHead({
 <template>
   <UApp :locale="pt_br">
     <BrandLoadingScreen
-      v-if="checkingSession || (isLoading && !operationTabTransition)"
+      :show="checkingSession || (isLoading && !operationTabTransition)"
       :label="checkingSession ? 'Verificando seu acesso…' : 'Abrindo página…'"
     />
     <div

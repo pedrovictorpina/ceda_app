@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.0 — 2026-12-28
+
+- Ao abrir o aplicativo e trocar de página, a logo aparece grande e encolhe até o topo quando termina de carregar.
+
 ## 0.6.2 — 2026-12-27
 
 - A tela de carregamento usa a logo original da CEDA, com o coração pulsando e a chama em movimento.
