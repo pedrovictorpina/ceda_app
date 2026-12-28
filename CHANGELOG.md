@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.1 — 2026-12-28
+
+- Em Eventos, os dias com encontro ganham a cor do tipo no calendário, e os encontros aparecem em grade de 2 ou 3 colunas em telas maiores.
+
 ## 0.8.0 — 2026-12-28
 
 - O menu do membro ganha **Escola de Crescimento**, com a página das matrículas e o caminho para a inscrição.
