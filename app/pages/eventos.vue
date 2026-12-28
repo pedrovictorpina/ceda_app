@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import type { EventKind, ReminderLead } from '~/types/domain'
-import type { AgendaEvent } from '~/utils/churchAgenda'
-import { agendaDateKey, calendarMonthCells, downloadEventCalendar, eventKindLabels, eventsForMonth, formatAgendaDate } from '~/utils/churchAgenda'
+import type { ReminderLead } from '~/types/domain'
+import type { AgendaEvent, AgendaKind } from '~/utils/churchAgenda'
+import { agendaDateKey, calendarMonthCells, cellMeetings, downloadEventCalendar, eventKindLabels, eventsForMonth, formatAgendaDate } from '~/utils/churchAgenda'
 
 definePageMeta({ middleware: 'auth' })
 useSeoMeta({ title: 'Eventos' })
 const { events, loading, errorMessage, load } = useChurchAgenda()
+const directory = useCellDirectory()
 const reminders = useEventReminders()
 const view = ref<'list' | 'month'>('list')
 const filter = ref('all')
@@ -16,15 +17,16 @@ const selectedDate = ref('')
 const lead = ref<ReminderLead>('day')
 const calendarTitle = computed(() => new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(year.value, month.value, 1))))
 const monthDays = computed(() => calendarMonthCells(year.value, month.value))
-const filteredEvents = computed(() => eventsForMonth(events.value, year.value, month.value, filter.value))
+const filteredEvents = computed(() => eventsForMonth([...events.value, ...cellMeetings(directory.entries.value, events.value, year.value, month.value)], year.value, month.value, filter.value))
 const visibleEvents = computed(() => view.value === 'month' && selectedDate.value ? filteredEvents.value.filter(event => agendaDateKey(event.starts_at) === selectedDate.value) : filteredEvents.value)
 const eventsOn = (key: string) => filteredEvents.value.filter(event => agendaDateKey(event.starts_at) === key)
-const kindColors: Record<EventKind, string> = {
+const kindColors: Record<AgendaKind, string> = {
   service: 'bg-green-500/20 hover:bg-green-500/30 text-green-900 dark:text-green-200',
   event: 'bg-blue-500/20 hover:bg-blue-500/30 text-blue-900 dark:text-blue-200',
   meeting: 'bg-yellow-500/25 hover:bg-yellow-500/35 text-yellow-900 dark:text-yellow-200',
   rehearsal: 'bg-violet-500/20 hover:bg-violet-500/30 text-violet-900 dark:text-violet-200',
-  activity: 'bg-teal-500/20 hover:bg-teal-500/30 text-teal-900 dark:text-teal-200'
+  activity: 'bg-teal-500/20 hover:bg-teal-500/30 text-teal-900 dark:text-teal-200',
+  cell: 'bg-pink-500/20 hover:bg-pink-500/30 text-pink-900 dark:text-pink-200'
 }
 const eventColor = (event?: AgendaEvent) => event && (event.title.startsWith('Não haverá') ? 'bg-red-500/20 hover:bg-red-500/30 text-red-900 dark:text-red-200' : kindColors[event.kind])
 const filterItems = [{ label: 'Todos os tipos', value: 'all' }, ...Object.entries(eventKindLabels).map(([value, label]) => ({ value, label }))]
@@ -50,6 +52,7 @@ function currentMonth() {
 }
 onMounted(() => {
   void loadMonth()
+  void directory.load()
   void reminders.load()
 })
 </script>
@@ -186,6 +189,15 @@ onMounted(() => {
         />
       </UCard>
       <UAlert
+        v-if="directory.error.value"
+        class="mb-4"
+        color="error"
+        variant="soft"
+        title="Encontros das células"
+        :description="directory.error.value"
+        :actions="[{ label: 'Tentar novamente', onClick: () => directory.load() }]"
+      />
+      <UAlert
         v-if="reminders.errorMessage.value"
         class="mb-4"
         color="error"
@@ -253,7 +265,14 @@ onMounted(() => {
                 @click="downloadEventCalendar(event, lead)"
               />
               <UButton
-                v-if="Date.parse(event.starts_at) > Date.now()"
+                v-if="event.kind === 'cell'"
+                :to="`/celulas/${event.community_id}`"
+                variant="outline"
+                icon="i-lucide-house"
+                label="Ver célula"
+              />
+              <UButton
+                v-else-if="Date.parse(event.starts_at) > Date.now()"
                 :loading="reminders.savingId.value === event.id"
                 :disabled="!reminders.ready.value || Boolean(reminders.savingId.value)"
                 :variant="reminders.hasReminder(event.id) ? 'soft' : 'outline'"

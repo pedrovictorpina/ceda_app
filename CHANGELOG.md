@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.0 — 2026-12-28
+
+- Os encontros semanais das células aparecem em Eventos, com cor própria, a partir da volta das férias, em 11/02/2027. Entram as células ativas com dia e horário preenchidos.
+
 ## 0.8.1 — 2026-12-28
 
 - Em Eventos, os dias com encontro ganham a cor do tipo no calendário, e os encontros aparecem em grade de 2 ou 3 colunas em telas maiores.

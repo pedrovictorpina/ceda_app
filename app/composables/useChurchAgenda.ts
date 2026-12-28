@@ -21,7 +21,7 @@ export function useChurchAgenda(publicOnly = false) {
       const { $supabase } = useNuxtApp()
       if (!$supabase || (!publicOnly && !userId)) throw new Error('unavailable')
       let query = $supabase.from('events')
-        .select('id, title, kind, starts_at, ends_at, location, description, cancelled_at, public_visibility')
+        .select('id, title, kind, starts_at, ends_at, location, description, cancelled_at, public_visibility, community_id')
         .is('cancelled_at', null).gte('starts_at', from.toISOString()).lt('starts_at', to.toISOString())
         .order('starts_at', { ascending: true }).limit(500)
       // Explicitly restrict visitors even if a member is already signed in.
