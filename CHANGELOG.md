@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.0 — 2026-12-28
+
+- A janela de instalar o aplicativo ganha um tutorial animado, com os passos no iPhone e no Android. Ela abre no aparelho da pessoa e acompanha a versão do Safari.
+
 ## 0.9.0 — 2026-12-28
 
 - Os encontros semanais das células aparecem em Eventos, com cor própria, a partir da volta das férias, em 11/02/2027. Entram as células ativas com dia e horário preenchidos.
