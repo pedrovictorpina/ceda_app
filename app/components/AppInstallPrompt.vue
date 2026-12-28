@@ -44,33 +44,13 @@ const hiddenForNow = ref(false)
     description="Adicione o app à tela inicial para encontrá-lo facilmente."
   >
     <template #body>
-      <ol
-        v-if="platform === 'ios'"
-        class="list-decimal space-y-3 pl-5 text-sm leading-6"
-      >
-        <li>Abra esta página no Safari. Se estiver em outro navegador, copie o endereço e abra no Safari.</li>
-        <li>Toque no botão <strong>Compartilhar</strong> (quadrado com uma seta para cima).</li>
-        <li>Role as opções e toque em <strong>Adicionar à Tela de Início</strong>.</li>
-        <li>Toque em <strong>Adicionar</strong>. O ícone do CEDA aparecerá na tela inicial.</li>
-      </ol>
-      <div
-        v-else-if="platform === 'android'"
-        class="space-y-4 text-sm leading-6"
-      >
-        <p v-if="promptEvent">
-          Toque no botão abaixo e confirme a instalação quando o navegador pedir.
-        </p>
-        <ol class="list-decimal space-y-3 pl-5">
-          <li>Se o botão de instalação não aparecer, abra o menu do navegador (⋮).</li>
-          <li>Toque em <strong>Instalar app</strong> ou <strong>Adicionar à tela inicial</strong> e confirme.</li>
-        </ol>
-      </div>
       <p
-        v-else
-        class="text-sm leading-6"
+        v-if="promptEvent"
+        class="mb-4 text-sm leading-6"
       >
-        Abra o menu do navegador e procure <strong>Instalar app</strong> ou <strong>Adicionar à tela inicial</strong>. A opção varia conforme o navegador.
+        Toque em <strong>Instalar app</strong>, aqui embaixo, e confirme. Se preferir, siga os passos:
       </p>
+      <AppInstallTutorial />
     </template>
     <template #footer>
       <div class="flex flex-wrap gap-2">
