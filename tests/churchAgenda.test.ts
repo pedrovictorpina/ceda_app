@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { agendaDateKey, calendarMonthCells, eventCalendarFile, eventsForMonth, formatEditorialDate, reminderDate } from '../app/utils/churchAgenda'
+import { agendaDateKey, calendarMonthCells, cellMeetings, eventCalendarFile, eventsForMonth, formatEditorialDate, reminderDate } from '../app/utils/churchAgenda'
 import type { AgendaEvent } from '../app/utils/churchAgenda'
 import { editorialPreview } from '../app/utils/editorial'
 
@@ -25,6 +25,14 @@ describe('agenda compartilhada', () => {
     expect(cells).toHaveLength(42)
     expect(cells[0]).toEqual({ key: '2026-12-27', day: 27, current: false })
     expect(cells.find(cell => cell.key === '2027-01-01')?.current).toBe(true)
+  })
+  it('calcula os encontros das células só depois das férias, sem repetir evento cadastrado', () => {
+    const cell = { id: 'cell-1', name: 'Célula Exemplo', meetingWeekday: 4, meetingTime: '20:00:00', neighborhood: 'Centro', addressLine: 'Rua Privada, 1', fullAddressVisible: true, showFullAddress: false, relationship: null, leaders: [] }
+    const registered = { ...event, community_id: 'cell-1', starts_at: '2027-02-18T23:00:00Z' }
+    const meetings = cellMeetings([cell, { ...cell, id: 'cell-2', meetingTime: undefined }], [registered], 2027, 1)
+    expect(meetings.map(item => item.starts_at)).toEqual(['2027-02-11T20:00:00-03:00', '2027-02-25T20:00:00-03:00'])
+    expect(JSON.stringify(meetings)).not.toContain('Rua Privada')
+    expect(cellMeetings([cell], [], 2027, 0)).toEqual([])
   })
   it('considera o dia extra de fevereiro bissexto', () => {
     expect(calendarMonthCells(2028, 1).filter(cell => cell.current)).toHaveLength(29)

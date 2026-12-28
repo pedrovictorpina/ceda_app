@@ -1,21 +1,26 @@
+import type { CellDirectoryEntry } from '~/types/cells'
 import type { EventKind, ReminderLead } from '~/types/domain'
+import { CELLS_RETURN_DATE } from './cellDirectory'
 
 export const churchTimeZone = 'America/Sao_Paulo'
+
+export type AgendaKind = EventKind | 'cell'
 
 export interface AgendaEvent {
   id: string
   title: string
-  kind: EventKind
+  kind: AgendaKind
   starts_at: string
   ends_at: string | null
   location: string | null
   description: string | null
   cancelled_at: string | null
   public_visibility: boolean
+  community_id?: string | null
 }
 
-export const eventKindLabels: Record<EventKind, string> = {
-  service: 'Culto', event: 'Evento', meeting: 'Reunião', rehearsal: 'Ensaio', activity: 'Atividade'
+export const eventKindLabels: Record<AgendaKind, string> = {
+  service: 'Culto', event: 'Evento', meeting: 'Reunião', rehearsal: 'Ensaio', activity: 'Atividade', cell: 'Célula'
 }
 
 export function agendaDateKey(value: string | Date) {
@@ -50,6 +55,26 @@ export function eventsForMonth(events: AgendaEvent[], year: number, month: numbe
   const prefix = `${year}-${String(month + 1).padStart(2, '0')}-`
   return events.filter(event => !event.cancelled_at && agendaDateKey(event.starts_at).startsWith(prefix) && (kind === 'all' || event.kind === kind))
     .sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at))
+}
+
+/** Encontros semanais das células no mês, sem repetir os que já têm evento cadastrado no dia. */
+export function cellMeetings(cells: CellDirectoryEntry[], events: AgendaEvent[], year: number, month: number): AgendaEvent[] {
+  const days = calendarMonthCells(year, month).filter(day => day.current && day.key >= CELLS_RETURN_DATE)
+  return cells.filter(cell => cell.meetingTime).flatMap(cell => days
+    .filter(day => new Date(day.key).getUTCDay() === cell.meetingWeekday
+      && !events.some(event => agendaDateKey(event.starts_at) === day.key && (event.community_id === cell.id || event.title === cell.name)))
+    .map(day => ({
+      id: `${cell.id}-${day.key}`,
+      title: cell.name,
+      kind: 'cell' as const,
+      starts_at: `${day.key}T${cell.meetingTime!.slice(0, 5)}:00-03:00`,
+      ends_at: null,
+      location: [cell.neighborhood, cell.city].filter(Boolean).join(', ') || null,
+      description: null,
+      cancelled_at: null,
+      public_visibility: false,
+      community_id: cell.id
+    })))
 }
 
 export function reminderDate(startsAt: string, lead: ReminderLead) {
