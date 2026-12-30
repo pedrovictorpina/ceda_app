@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { validateRegistration, type RegistrationErrors, type RegistrationInput } from '~/utils/registration'
+import { validateRegistration, type RegistrationInput } from '~/utils/registration'
 import { MIN_BIRTH_DATE, todayInTimeZone } from '~/utils/birthdays'
 import { invitationDescription, isInvitationExpired, isRegistrationInvitation, personalRegistrationToken } from '~/utils/invitations'
 import { accountApi, accountApiError } from '~/utils/accountApi'
@@ -21,7 +21,6 @@ const form = reactive<RegistrationInput>({
   birthdayGreetingsOptIn: false
 })
 const today = todayInTimeZone()
-const errors = ref<RegistrationErrors>({})
 const pending = ref(false)
 const feedback = ref<{ color: 'success' | 'error' | 'warning', title: string, description: string } | null>(null)
 const passwordVisible = ref(false)
@@ -47,9 +46,7 @@ const destination = computed(() => safeAuthReturnTo(route.query.next))
 async function submit() {
   if (!personalToken.value) invitationExpired.value = isInvitationExpired(route.query)
   if (pending.value || invitationExpired.value) return
-  errors.value = validateRegistration(form)
   feedback.value = null
-  if (Object.keys(errors.value).length) return
   if (!auth.configured) {
     feedback.value = { color: 'warning', title: 'Cadastro temporariamente indisponível', description: 'Seus dados não foram enviados. Tente novamente mais tarde ou fale com a recepção.' }
     return
@@ -143,6 +140,7 @@ async function submit() {
       <UForm
         v-else
         :state="form"
+        :validate="state => formErrors({ ...validateRegistration(state) })"
         class="space-y-4"
         novalidate
         @submit="submit"
@@ -174,7 +172,7 @@ async function submit() {
         <UFormField
           label="Nome completo"
           required
-          :error="errors.fullName"
+          name="fullName"
         >
           <UInput
             v-model="form.fullName"
@@ -186,7 +184,7 @@ async function submit() {
           <UFormField
             label="E-mail"
             required
-            :error="errors.email"
+            name="email"
           >
             <UInput
               v-model="form.email"
@@ -197,7 +195,7 @@ async function submit() {
           </UFormField>
           <UFormField
             label="Telefone (opcional)"
-            :error="errors.phone"
+            name="phone"
           >
             <UInput
               v-model="form.phone"
@@ -211,7 +209,7 @@ async function submit() {
           <UFormField
             label="Data de nascimento (opcional)"
             hint="Mostramos só o dia e o mês"
-            :error="errors.birthDate"
+            name="birthDate"
           >
             <AppDatePicker
               v-model="form.birthDate"
@@ -230,7 +228,7 @@ async function submit() {
           label="Senha"
           required
           hint="8+ caracteres, com maiúscula, minúscula e número"
-          :error="errors.password"
+          name="password"
         >
           <UInput
             v-model="form.password"
@@ -254,7 +252,7 @@ async function submit() {
         <UFormField
           label="Confirmar senha"
           required
-          :error="errors.passwordConfirmation"
+          name="passwordConfirmation"
         >
           <UInput
             v-model="form.passwordConfirmation"
@@ -275,7 +273,7 @@ async function submit() {
             </template>
           </UInput>
         </UFormField>
-        <UFormField :error="errors.acceptedPrivacy">
+        <UFormField name="acceptedPrivacy">
           <UCheckbox v-model="form.acceptedPrivacy">
             <template #label>
               Li e aceito a

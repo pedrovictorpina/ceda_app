@@ -58,6 +58,7 @@ onMounted(saved.load)
     >
       <UCard
         v-for="message in saved.messages.value"
+        v-show="saved.isSaved(message.slug)"
         :key="message.id"
       >
         <h2 class="text-lg font-semibold">
@@ -77,7 +78,7 @@ onMounted(saved.load)
               color="neutral"
               variant="outline"
               label="Remover dos salvos"
-              :loading="saved.saving.value"
+              :disabled="Boolean(saved.saving.value)"
               @click="saved.toggle(message.slug)"
             />
           </div>

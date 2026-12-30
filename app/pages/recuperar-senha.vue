@@ -6,7 +6,6 @@ useSeoMeta({ title: 'Recuperar acesso' })
 const auth = useAuthStore()
 const route = useRoute()
 const form = reactive({ email: '' })
-const emailError = ref<string>()
 const errorMessage = ref('')
 const pending = ref(false)
 const sent = ref(false)
@@ -17,8 +16,7 @@ let timer: ReturnType<typeof setInterval> | undefined
 onBeforeUnmount(() => clearInterval(timer))
 
 async function submit() {
-  emailError.value = validateAuthEmail(form.email)
-  if (emailError.value || pending.value || cooldown.value) return
+  if (pending.value || cooldown.value) return
   pending.value = true
   errorMessage.value = ''
   try {
@@ -53,6 +51,7 @@ async function submit() {
       </template>
       <UForm
         :state="form"
+        :validate="state => formErrors({ email: validateAuthEmail(state.email) })"
         class="space-y-4"
         novalidate
         @submit="submit"
@@ -83,7 +82,6 @@ async function submit() {
           label="E-mail do cadastro"
           name="email"
           required
-          :error="emailError"
         >
           <UInput
             v-model="form.email"

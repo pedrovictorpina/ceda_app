@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { accountApi, accountApiError } from '~/utils/accountApi'
 import { validateAuthEmail } from '~/utils/authFlow'
+import { phoneError } from '~/utils/cellContact'
 import { buildPersonalRegistrationUrl, buildRegistrationInvitationUrl, INVITATION_PRODUCTION_ORIGIN, invitationDescription } from '~/utils/invitations'
 
 const emit = defineEmits<{ created: [] }>()
@@ -53,10 +54,17 @@ async function share(data: ShareData) {
   await navigator.share(data).catch(() => undefined)
 }
 
+function validate(state: typeof form) {
+  return formErrors({
+    fullName: state.fullName.trim().length < 2 ? 'Informe o nome completo.' : undefined,
+    email: !draft.value || state.email.trim() ? validateAuthEmail(state.email) : undefined,
+    phone: phoneError(state.phone)
+  })
+}
+
 async function save() {
   if (saving.value) return
-  errorMessage.value = form.fullName.trim().length < 2 ? 'Informe o nome completo.' : (!draft.value || form.email.trim()) ? validateAuthEmail(form.email) || '' : ''
-  if (errorMessage.value) return
+  errorMessage.value = ''
   saving.value = true
   try {
     if (draft.value) {
@@ -106,6 +114,7 @@ async function save() {
           v-else
           id="new-member"
           :state="form"
+          :validate="validate"
           class="space-y-4"
           novalidate
           @submit="save"
@@ -118,6 +127,7 @@ async function save() {
           />
           <UFormField
             label="Nome completo"
+            name="fullName"
             required
           >
             <UInput
@@ -128,6 +138,7 @@ async function save() {
           </UFormField>
           <UFormField
             :label="draft ? 'E-mail (opcional)' : 'E-mail'"
+            name="email"
             :required="!draft"
           >
             <UInput
@@ -137,7 +148,10 @@ async function save() {
               class="w-full"
             />
           </UFormField>
-          <UFormField label="Telefone (opcional)">
+          <UFormField
+            label="Telefone (opcional)"
+            name="phone"
+          >
             <UInput
               v-model="form.phone"
               type="tel"

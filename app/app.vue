@@ -3,7 +3,7 @@ import { pt_br } from '@nuxt/ui/locale'
 import { isPublicSessionRoute } from '~/utils/authFlow'
 import { isOperationTabTransition } from '~/utils/navigation'
 
-const { isLoading } = useLoadingIndicator()
+const { isLoading } = useLoadingIndicator({ hideDelay: 0 })
 const auth = useAuthStore()
 const route = useRoute()
 const router = useRouter()
@@ -57,34 +57,36 @@ useHead({
 
 <template>
   <UApp :locale="pt_br">
-    <BrandLoadingScreen
-      :show="checkingSession || (isLoading && !operationTabTransition)"
-      :label="checkingSession ? 'Verificando seu acesso…' : 'Abrindo página…'"
-    />
-    <div
-      :inert="checkingSession || undefined"
-      :aria-busy="checkingSession || undefined"
-    >
-      <UAlert
-        v-if="showSessionError"
-        class="mx-auto my-4 max-w-6xl"
-        color="warning"
-        title="Não foi possível verificar seu acesso"
-        :description="auth.sessionError"
-        :actions="[{ label: 'Tentar novamente', onClick: retrySession }]"
+    <UTheme :props="{ button: { loadingAuto: true }, form: { validateOn: ['input', 'change'] } }">
+      <BrandLoadingScreen
+        :show="checkingSession || (isLoading && !operationTabTransition)"
+        :label="checkingSession ? 'Verificando seu acesso…' : 'Abrindo página…'"
       />
-      <ClientOnly v-if="clientOnlyEntry">
-        <NuxtLayout>
+      <div
+        :inert="checkingSession || undefined"
+        :aria-busy="checkingSession || undefined"
+      >
+        <UAlert
+          v-if="showSessionError"
+          class="mx-auto my-4 max-w-6xl"
+          color="warning"
+          title="Não foi possível verificar seu acesso"
+          :description="auth.sessionError"
+          :actions="[{ label: 'Tentar novamente', onClick: retrySession }]"
+        />
+        <ClientOnly v-if="clientOnlyEntry">
+          <NuxtLayout>
+            <NuxtPage />
+          </NuxtLayout>
+        </ClientOnly>
+        <NuxtLayout v-else>
           <NuxtPage />
         </NuxtLayout>
+      </div>
+      <ClientOnly>
+        <AppUpdateNotice />
+        <AppInstallPrompt />
       </ClientOnly>
-      <NuxtLayout v-else>
-        <NuxtPage />
-      </NuxtLayout>
-    </div>
-    <ClientOnly>
-      <AppUpdateNotice />
-      <AppInstallPrompt />
-    </ClientOnly>
+    </UTheme>
   </UApp>
 </template>

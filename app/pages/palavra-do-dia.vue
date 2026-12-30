@@ -25,13 +25,12 @@ onMounted(() => {
       description="Uma pausa na rotina para ler, refletir e seguir o dia com propósito."
       icon="i-lucide-book-open-text"
     />
-    <div
+    <SkeletonList
       v-if="loading"
-      class="py-12 text-center text-muted"
-      role="status"
-    >
-      Carregando a mensagem…
-    </div>
+      :count="1"
+      label="Carregando a mensagem"
+      class="h-80"
+    />
     <UAlert
       v-else-if="errorMessage"
       color="error"
@@ -65,8 +64,8 @@ onMounted(() => {
           />
           <UButton
             color="neutral"
-            :disabled="savedMessages.loading.value || savedMessages.saving.value"
-            :loading="savedMessages.saving.value"
+            :disabled="savedMessages.loading.value"
+            :loading-auto="false"
             :variant="savedMessages.isSaved(currentMessage.slug) ? 'soft' : 'outline'"
             :icon="savedMessages.isSaved(currentMessage.slug) ? 'i-lucide-bookmark-check' : 'i-lucide-bookmark'"
             :label="savedMessages.isSaved(currentMessage.slug) ? 'Remover dos salvos' : 'Salvar para depois'"

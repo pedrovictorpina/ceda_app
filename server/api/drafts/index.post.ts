@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto'
 import { validateAuthEmail } from '../../../app/utils/authFlow'
+import { normalizePhone } from '../../../app/utils/cellContact'
 import { validateBirthDate } from '../../../app/utils/birthdays'
 import { requireRequester } from '../../utils/requester'
 import { useSupabaseAdmin } from '../../utils/supabaseAdmin'
@@ -13,8 +14,9 @@ export default defineEventHandler(async (event) => {
   const fullName = text(body?.fullName, 120)
   const email = text(body?.email, 254).toLowerCase()
   const birthDate = text(body?.birthDate, 10)
-  if (fullName.length < 2 || (email && validateAuthEmail(email)) || validateBirthDate(birthDate)) {
-    throw createError({ statusCode: 400, statusMessage: 'Confira o nome, o e-mail e a data de nascimento.' })
+  const phone = normalizePhone(text(body?.phone, 30))
+  if (fullName.length < 2 || (email && validateAuthEmail(email)) || validateBirthDate(birthDate) || phone === null) {
+    throw createError({ statusCode: 400, statusMessage: 'Confira o nome, o e-mail, o telefone com DDD e a data de nascimento.' })
   }
 
   const admin = useSupabaseAdmin()
@@ -36,7 +38,7 @@ export default defineEventHandler(async (event) => {
     approved: manager,
     full_name: fullName,
     email: email || null,
-    phone: text(body?.phone, 30) || null,
+    phone: phone || null,
     birth_date: birthDate || null
   })
   if (error) throw failure()

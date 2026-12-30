@@ -75,12 +75,11 @@ async function respond(invitationId: string | undefined, cellId: string, accepte
       </div>
     </section>
 
-    <div
+    <SkeletonList
       v-if="cellStore.loading && !cellStore.cells.length"
-      class="py-12 text-center text-muted"
-    >
-      <BrandLoader label="Carregando células…" />
-    </div>
+      label="Carregando células"
+      class="h-48"
+    />
     <div
       v-else-if="!participating.length"
       class="rounded-2xl border border-dashed border-default px-4 py-12 text-center"

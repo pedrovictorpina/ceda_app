@@ -238,21 +238,20 @@ async function saveOwnReminders(eventId: string, startsAt: string, revision: num
   return remove
 }
 
+function validate(state: typeof form) {
+  const startsAt = Date.parse(state.startsAt)
+  return formErrors({
+    title: state.title.trim() ? undefined : 'Informe o título.',
+    responsibleId: state.responsibleId ? undefined : 'Escolha o responsável.',
+    startsAt: Number.isNaN(startsAt) ? 'Informe a data e o horário de início.' : undefined,
+    endsAt: state.endsAt && !(Date.parse(state.endsAt) >= startsAt) ? 'O término não pode acontecer antes do início.' : undefined
+  })
+}
+
 async function saveEvent() {
-  if (!auth.profile || !form.title.trim() || !form.startsAt || !form.responsibleId) {
-    errorMessage.value = 'Informe título, início e responsável antes de salvar.'
-    return
-  }
+  if (!auth.profile) return
   const startsAt = new Date(form.startsAt)
   const endsAt = form.endsAt ? new Date(form.endsAt) : null
-  if (Number.isNaN(startsAt.getTime()) || (endsAt && Number.isNaN(endsAt.getTime()))) {
-    errorMessage.value = 'Informe datas e horários válidos.'
-    return
-  }
-  if (endsAt && endsAt.getTime() < startsAt.getTime()) {
-    errorMessage.value = 'O término não pode acontecer antes do início.'
-    return
-  }
   if (selectedReminderLeads().some(lead => Date.parse(reminderSchedule(startsAt.toISOString(), lead)) <= Date.now())) {
     errorMessage.value = 'Um dos horários de aviso já passou. Escolha um intervalo menor ou desmarque essa preferência.'
     return
@@ -352,12 +351,6 @@ useCreateFromQuery(openCreate)
       title="Agenda e eventos"
       description="Publique encontros na agenda dos membros e escolha quais cultos também aparecem aos visitantes."
       icon="i-lucide-calendar-cog"
-    />
-
-    <BrandLoader
-      v-if="loading"
-      class="my-5"
-      label="Carregando agenda…"
     />
 
     <AppNotice
@@ -611,6 +604,7 @@ useCreateFromQuery(openCreate)
       <template #body>
         <UForm
           :state="form"
+          :validate="validate"
           class="grid gap-4"
           @submit="saveEvent"
         >
@@ -627,6 +621,7 @@ useCreateFromQuery(openCreate)
             </UFormField>
             <UFormField
               label="Responsável"
+              name="responsibleId"
               required
             >
               <USelect
@@ -638,6 +633,7 @@ useCreateFromQuery(openCreate)
           </div>
           <UFormField
             label="Título"
+            name="title"
             required
           >
             <UInput
@@ -649,6 +645,7 @@ useCreateFromQuery(openCreate)
           <div class="grid gap-4 sm:grid-cols-2">
             <UFormField
               label="Início"
+              name="startsAt"
               required
             >
               <UInput
@@ -657,7 +654,10 @@ useCreateFromQuery(openCreate)
                 class="w-full"
               />
             </UFormField>
-            <UFormField label="Término">
+            <UFormField
+              label="Término"
+              name="endsAt"
+            >
               <UInput
                 v-model="form.endsAt"
                 type="datetime-local"

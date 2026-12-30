@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { CellDetailsFormValue } from '~/types/cells'
-import { CELL_DESCRIPTION_MAX, CELL_NAME_MAX, emptyCellDetailsForm, validateCellDetails, type CellDetailsErrors } from '~/utils/cellAddress'
+import { CELL_DESCRIPTION_MAX, CELL_NAME_MAX, emptyCellDetailsForm, validateCellDetails } from '~/utils/cellAddress'
 import { CELL_WEEKDAYS } from '~/utils/cells'
 
 const props = withDefaults(defineProps<{
@@ -13,28 +13,27 @@ const emit = defineEmits<{ submit: [payload: { details: CellDetailsFormValue, le
 
 const form = reactive<CellDetailsFormValue>(emptyCellDetailsForm())
 const leaderEmails = ref('')
-const errors = ref<CellDetailsErrors & { leaderEmails?: string }>({})
 const weekdayItems = [{ label: 'A definir', value: null as number | null }, ...CELL_WEEKDAYS.map((label, value) => ({ label, value: value as number | null }))]
 
 watch(open, (isOpen) => {
   if (!isOpen) return
   Object.assign(form, props.initial ?? emptyCellDetailsForm())
   leaderEmails.value = ''
-  errors.value = {}
 }, { immediate: true })
 
 function parseEmails(): string[] {
   return leaderEmails.value.split(/[;,\s]+/).map(value => value.trim()).filter(Boolean)
 }
 
-function submit() {
-  const emails = parseEmails()
-  errors.value = {
+function validate() {
+  return formErrors({
     ...validateCellDetails(form),
-    ...(props.mode === 'create' && !emails.length ? { leaderEmails: 'Informe o e-mail de pelo menos um líder cadastrado.' } : {})
-  }
-  if (Object.values(errors.value).some(Boolean)) return
-  emit('submit', { details: { ...form }, leaderEmails: emails })
+    leaderEmails: props.mode === 'create' && !parseEmails().length ? 'Informe o e-mail de pelo menos um líder cadastrado.' : undefined
+  })
+}
+
+function submit() {
+  emit('submit', { details: { ...form }, leaderEmails: parseEmails() })
 }
 </script>
 
@@ -49,6 +48,7 @@ function submit() {
       <UForm
         id="cell-details-form"
         :state="form"
+        :validate="validate"
         class="mx-auto grid w-full max-w-2xl gap-4 sm:grid-cols-2"
         novalidate
         @submit="submit"
@@ -57,7 +57,7 @@ function submit() {
           class="sm:col-span-2"
           label="Nome da célula"
           required
-          :error="errors.name"
+          name="name"
         >
           <UInput
             v-model="form.name"
@@ -69,7 +69,7 @@ function submit() {
         </UFormField>
         <UFormField
           label="Dia do encontro"
-          :error="errors.weekday"
+          name="weekday"
         >
           <USelect
             v-model="form.weekday"
@@ -80,7 +80,7 @@ function submit() {
         </UFormField>
         <UFormField
           label="Horário"
-          :error="errors.time"
+          name="time"
         >
           <UInput
             v-model="form.time"
@@ -92,7 +92,7 @@ function submit() {
         <UFormField
           class="sm:col-span-2"
           label="Descrição (opcional)"
-          :error="errors.description"
+          name="description"
           :hint="`${form.description.length}/${CELL_DESCRIPTION_MAX}`"
         >
           <UTextarea
@@ -110,7 +110,7 @@ function submit() {
         <UFormField
           class="sm:col-span-2"
           label="Rua e número"
-          :error="errors.addressLine"
+          name="addressLine"
         >
           <UInput
             v-model="form.addressLine"
@@ -123,7 +123,7 @@ function submit() {
         </UFormField>
         <UFormField
           label="Bairro"
-          :error="errors.neighborhood"
+          name="neighborhood"
         >
           <UInput
             v-model="form.neighborhood"
@@ -134,7 +134,7 @@ function submit() {
         </UFormField>
         <UFormField
           label="Cidade"
-          :error="errors.city"
+          name="city"
         >
           <UInput
             v-model="form.city"
@@ -146,7 +146,7 @@ function submit() {
         </UFormField>
         <UFormField
           label="Estado"
-          :error="errors.region"
+          name="region"
         >
           <UInput
             v-model="form.region"
@@ -159,7 +159,7 @@ function submit() {
         </UFormField>
         <UFormField
           label="CEP (opcional)"
-          :error="errors.postalCode"
+          name="postalCode"
         >
           <UInput
             v-model="form.postalCode"
@@ -191,7 +191,7 @@ function submit() {
           label="E-mails dos líderes"
           hint="Separe por vírgula. Todos precisam já estar cadastrados."
           required
-          :error="errors.leaderEmails"
+          name="leaderEmails"
         >
           <UInput
             v-model="leaderEmails"

@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto'
+import { normalizePhone } from '../../../app/utils/cellContact'
 import { validateRegistration, type RegistrationInput } from '../../../app/utils/registration'
 import { useSupabaseAdmin } from '../../utils/supabaseAdmin'
 
@@ -53,7 +54,7 @@ export default defineEventHandler(async (event) => {
     id: data.user.id,
     full_name: form.fullName,
     email: form.email,
-    phone: form.phone || null,
+    phone: normalizePhone(form.phone) || null,
     birth_date: form.birthDate || null,
     ...(form.birthdayGreetingsOptIn ? { birthday_greetings_opt_in: true } : {})
   })

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { ChildFormValue } from '~/types/children'
 import type { FamilyChild } from '~/composables/useFamilyChildren'
-import { birthDateBounds, CHILD_ALLERGIES_MAX, hasErrors, validateChildInput, type ChildFormErrors } from '~/utils/childAge'
+import { birthDateBounds, CHILD_ALLERGIES_MAX, validateChildInput } from '~/utils/childAge'
 import { CHILD_PHOTO_ACCEPT, validateChildPhoto } from '~/utils/childPhoto'
 
 const props = defineProps<{ child?: FamilyChild, photoUrl: string, saving: boolean, removing: boolean }>()
@@ -12,7 +12,6 @@ const emit = defineEmits<{
 }>()
 
 const form = reactive<ChildFormValue>({ fullName: '', birthDate: '', allergies: '' })
-const errors = ref<ChildFormErrors>({})
 const photo = ref<File | null>(null)
 const photoPreview = ref('')
 const photoError = ref('')
@@ -33,7 +32,6 @@ function reset() {
   form.fullName = props.child?.full_name ?? ''
   form.birthDate = props.child?.birth_date ?? ''
   form.allergies = props.child?.allergies ?? ''
-  errors.value = {}
   photoError.value = ''
   removeExistingPhoto.value = false
   confirmingRemoval.value = false
@@ -66,8 +64,7 @@ function dropPhoto() {
 }
 
 function submit() {
-  errors.value = validateChildInput(form)
-  if (hasErrors(errors.value) || photoError.value) return
+  if (photoError.value) return
   emit('submit', { form: { ...form }, photo: photo.value, removePhoto: removeExistingPhoto.value })
 }
 
@@ -85,6 +82,7 @@ onUnmounted(clearPhoto)
       <UForm
         id="child-form"
         :state="form"
+        :validate="state => formErrors({ ...validateChildInput(state) })"
         class="mx-auto w-full max-w-lg space-y-4"
         novalidate
         @submit="submit"
@@ -129,7 +127,7 @@ onUnmounted(clearPhoto)
         <UFormField
           label="Nome da criança"
           required
-          :error="errors.fullName"
+          name="fullName"
         >
           <UInput
             v-model="form.fullName"
@@ -145,7 +143,7 @@ onUnmounted(clearPhoto)
           label="Data de nascimento"
           required
           hint="A idade é calculada automaticamente"
-          :error="errors.birthDate"
+          name="birthDate"
         >
           <AppDatePicker
             v-model="form.birthDate"
@@ -158,7 +156,7 @@ onUnmounted(clearPhoto)
 
         <UFormField
           label="Alergias ou cuidados especiais (opcional)"
-          :error="errors.allergies"
+          name="allergies"
           :hint="`${form.allergies.length}/${CHILD_ALLERGIES_MAX}`"
         >
           <UTextarea

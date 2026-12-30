@@ -32,13 +32,11 @@ const visitTips = [
       icon="i-lucide-youtube"
       label="Assistir no YouTube"
     />
-    <p
+    <SkeletonList
       v-if="loading"
-      class="py-12 text-center text-muted"
-      role="status"
-    >
-      Consultando a programação…
-    </p>
+      label="Carregando a programação"
+      class="h-32"
+    />
     <UAlert
       v-else-if="errorMessage"
       color="error"

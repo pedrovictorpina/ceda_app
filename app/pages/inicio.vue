@@ -67,13 +67,11 @@ onMounted(() => {
           class="!absolute inset-0 -z-10"
         />
         <UBadge label="Palavra do Dia" />
-        <p
+        <SkeletonList
           v-if="editorial.loading.value"
-          class="py-10 classic:text-muted apple:text-white/90"
-          role="status"
-        >
-          Carregando a mensagem…
-        </p>
+          label="Carregando"
+          class="h-16"
+        />
         <UAlert
           v-else-if="editorial.errorMessage.value"
           class="mt-5"
@@ -127,13 +125,11 @@ onMounted(() => {
             {{ CHURCH_SERVICE }}
           </p>
         </template>
-        <p
+        <SkeletonList
           v-if="agenda.loading.value"
-          class="py-6 text-muted"
-          role="status"
-        >
-          Carregando a agenda…
-        </p>
+          label="Carregando"
+          class="h-16"
+        />
         <UAlert
           v-else-if="agenda.errorMessage.value"
           color="error"

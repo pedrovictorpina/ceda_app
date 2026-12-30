@@ -11,7 +11,7 @@ export function useEventReminders() {
   const ready = ref(false)
   const savingId = ref('')
   const errorMessage = ref('')
-  const hasReminder = (id: string) => reminders.value.some(row => row.event_id === id && !row.cancelled_at)
+  const hasReminder = (id: string) => reminders.value.some(row => row.event_id === id && !row.cancelled_at) !== (savingId.value === id)
   let sessionVersion = 0
   let loadVersion = 0
   let saveVersion = 0

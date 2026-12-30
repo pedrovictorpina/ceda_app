@@ -1,13 +1,12 @@
 <script setup lang="ts">
 import type { CellLeaderProfile, CellLeaderProfileFormValue } from '~/types/cells'
-import { formatBrazilianPhone, LEADER_BIO_MAX, validateLeaderProfile, type LeaderProfileErrors } from '~/utils/cellContact'
+import { formatBrazilianPhone, LEADER_BIO_MAX, validateLeaderProfile } from '~/utils/cellContact'
 
 const props = defineProps<{ leader?: CellLeaderProfile, self: boolean, saving: boolean }>()
 const open = defineModel<boolean>('open', { required: true })
 const emit = defineEmits<{ submit: [form: CellLeaderProfileFormValue] }>()
 
 const form = reactive<CellLeaderProfileFormValue>({ bio: '', whatsapp: '', instagram: '' })
-const errors = ref<LeaderProfileErrors>({})
 
 watch(open, (isOpen) => {
   if (!isOpen) return
@@ -16,13 +15,7 @@ watch(open, (isOpen) => {
     whatsapp: props.leader?.whatsapp ? formatBrazilianPhone(props.leader.whatsapp) : '',
     instagram: props.leader?.instagram ?? ''
   })
-  errors.value = {}
 }, { immediate: true })
-
-function submit() {
-  errors.value = validateLeaderProfile(form)
-  if (!Object.keys(errors.value).length) emit('submit', { ...form })
-}
 </script>
 
 <template>
@@ -36,13 +29,14 @@ function submit() {
       <UForm
         id="leader-profile-form"
         :state="form"
+        :validate="state => formErrors({ ...validateLeaderProfile(state) })"
         class="mx-auto w-full max-w-lg space-y-4"
         novalidate
-        @submit="submit"
+        @submit="emit('submit', { ...form })"
       >
         <UFormField
           label="Resumo sobre você"
-          :error="errors.bio"
+          name="bio"
           :hint="`${form.bio.length}/${LEADER_BIO_MAX}`"
         >
           <UTextarea
@@ -55,7 +49,7 @@ function submit() {
         </UFormField>
         <UFormField
           label="WhatsApp (opcional)"
-          :error="errors.whatsapp"
+          name="whatsapp"
           hint="Com DDD. Visível para membros do app."
         >
           <UInput
@@ -72,7 +66,7 @@ function submit() {
         </UFormField>
         <UFormField
           label="Instagram (opcional)"
-          :error="errors.instagram"
+          name="instagram"
         >
           <UInput
             v-model="form.instagram"

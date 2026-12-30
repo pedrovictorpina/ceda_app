@@ -40,13 +40,11 @@ onMounted(load)
         class="w-full sm:w-80"
       />
     </div>
-    <div
+    <SkeletonList
       v-if="loading"
-      class="py-12 text-center text-muted"
-      role="status"
-    >
-      Carregando as notícias…
-    </div>
+      label="Carregando as notícias"
+      class="h-56"
+    />
     <UAlert
       v-else-if="errorMessage"
       color="error"

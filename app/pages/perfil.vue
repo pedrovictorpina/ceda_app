@@ -6,7 +6,7 @@ import { buildPersonalRegistrationUrl, buildRegistrationInvitationUrl, invitatio
 definePageMeta({ middleware: 'auth' })
 useSeoMeta({ title: 'Perfil' })
 const auth = useAuthStore()
-const { form, birthdayOptInAvailable, loading: profileLoading, ready: profileReady, errorMessage: profileLoadError, status: saveStatus, saving: savePending, dirty: profileDirty, load: loadProfileDetails, save: saveProfile } = useProfileDetails()
+const { form, birthdayOptInAvailable, loading: profileLoading, ready: profileReady, errorMessage: profileLoadError, status: saveStatus, saving: savePending, dirty: profileDirty, load: loadProfileDetails, validate: validateProfile, save: saveProfile } = useProfileDetails()
 const confirmDeletion = ref(false)
 const requestStatus = ref('')
 const deletionPending = ref(false)
@@ -268,14 +268,14 @@ async function loadAvatar(path: string) {
   if (auth.profile) auth.profile.avatarUrl = data.signedUrl
 }
 
-async function uploadAvatar(file: File) {
+async function uploadAvatar(original: File) {
   if (!auth.profile) return
   const allowedTypes = ['image/jpeg', 'image/png', 'image/webp']
-  if (!allowedTypes.includes(file.type)) {
+  if (!allowedTypes.includes(original.type)) {
     avatarStatus.value = 'Escolha uma imagem JPG, PNG ou WebP.'
     return
   }
-  if (file.size > 5 * 1024 * 1024) {
+  if (original.size > 5 * 1024 * 1024) {
     avatarStatus.value = 'A foto deve ter no máximo 5 MB.'
     return
   }
@@ -287,6 +287,7 @@ async function uploadAvatar(file: File) {
   avatarPending.value = true
   avatarStatus.value = ''
   const path = `${auth.profile.id}/avatar`
+  const file = await shrinkPhoto(original)
   const { error: uploadError } = await $supabase.storage.from('avatars').upload(path, file, {
     cacheControl: '3600',
     contentType: file.type,
@@ -393,8 +394,7 @@ watch(() => auth.profile?.id, () => {
   requestStatus.value = ''
 }, { flush: 'sync' })
 onMounted(async () => {
-  await loadProfile()
-  await loadFamilyMembers()
+  await Promise.all([loadProfile(), loadFamilyMembers()])
 })
 </script>
 
@@ -403,7 +403,7 @@ onMounted(async () => {
     <AppUnsavedChanges :dirty="profileDirty" />
     <BrandLoadingStatus
       v-if="savePending || avatarPending || familySaving"
-      label="Salvando perfil…"
+      :label="avatarPending ? 'Atualizando foto…' : 'Salvando perfil…'"
     />
     <PageIntro
       title="Perfil"
@@ -479,65 +479,83 @@ onMounted(async () => {
         </div>
       </UCard>
       <UCard class="max-w-2xl">
-        <fieldset
-          :disabled="profileLoading || !profileReady || savePending"
-          class="contents"
+        <UForm
+          id="profile-form"
+          :state="form"
+          :validate="state => formErrors(validateProfile(state))"
+          novalidate
+          @submit="saveProfile"
         >
-          <div class="grid gap-4 sm:grid-cols-2">
-            <UFormField label="Nome">
-              <UInput
-                v-model="form.name"
-                class="w-full"
-              />
-            </UFormField><UFormField label="Telefone">
-              <UInput
-                v-model="form.phone"
-                type="tel"
-                class="w-full"
-              />
-            </UFormField><UFormField label="Sexo">
-              <USelect
-                v-model="form.sex"
-                :items="sexItems"
-                class="w-full"
-              />
-            </UFormField><UFormField label="Data de nascimento">
-              <AppDatePicker
-                v-model="form.birthDate"
-                :max="new Date().toISOString().slice(0, 10)"
-              />
-            </UFormField>
-          </div>
-          <p
-            v-if="profileAge !== null"
-            class="mt-3 text-sm text-muted"
+          <fieldset
+            :disabled="profileLoading || !profileReady || savePending"
+            class="contents"
           >
-            Sua idade: <span class="font-medium text-default">{{ profileAge }} {{ profileAge === 1 ? 'ano' : 'anos' }}</span>
-          </p>
-          <div class="mt-5 rounded-xl border border-default bg-elevated/40 p-4">
-            <USwitch
-              v-model="form.notificationsEnabled"
-              label="Receber notificações"
-              description="Escolha se deseja receber novos avisos e lembretes da comunidade neste perfil."
-              checked-icon="i-lucide-bell"
-              unchecked-icon="i-lucide-bell-off"
-            />
-            <p class="mt-3 text-xs leading-5 text-muted">
-              Esta preferência vale para novos avisos internos. Notificações já recebidas continuam disponíveis na sua caixa de entrada.
+            <div class="grid gap-4 sm:grid-cols-2">
+              <UFormField
+                label="Nome"
+                name="name"
+              >
+                <UInput
+                  v-model="form.name"
+                  class="w-full"
+                />
+              </UFormField><UFormField
+                label="Telefone"
+                name="phone"
+              >
+                <UInput
+                  v-model="form.phone"
+                  type="tel"
+                  class="w-full"
+                />
+              </UFormField><UFormField label="Sexo">
+                <USelect
+                  v-model="form.sex"
+                  :items="sexItems"
+                  class="w-full"
+                />
+              </UFormField><UFormField
+                label="Data de nascimento"
+                name="birthDate"
+              >
+                <AppDatePicker
+                  v-model="form.birthDate"
+                  :max="new Date().toISOString().slice(0, 10)"
+                />
+              </UFormField>
+            </div>
+            <p
+              v-if="profileAge !== null"
+              class="mt-3 text-sm text-muted"
+            >
+              Sua idade: <span class="font-medium text-default">{{ profileAge }} {{ profileAge === 1 ? 'ano' : 'anos' }}</span>
             </p>
-          </div>
-          <BirthdayGreetingsToggle
-            v-model="form.birthdayGreetingsOptIn"
-            :has-birth-date="Boolean(form.birthDate)"
-            :available="birthdayOptInAvailable"
-          />
-        </fieldset>
+            <div class="mt-5 rounded-xl border border-default bg-elevated/40 p-4">
+              <USwitch
+                v-model="form.notificationsEnabled"
+                label="Receber notificações"
+                description="Escolha se deseja receber novos avisos e lembretes da comunidade neste perfil."
+                checked-icon="i-lucide-bell"
+                unchecked-icon="i-lucide-bell-off"
+              />
+              <p class="mt-3 text-xs leading-5 text-muted">
+                Esta preferência vale para novos avisos internos. Notificações já recebidas continuam disponíveis na sua caixa de entrada.
+              </p>
+            </div>
+            <BirthdayGreetingsToggle
+              v-model="form.birthdayGreetingsOptIn"
+              :has-birth-date="Boolean(form.birthDate)"
+              :available="birthdayOptInAvailable"
+            />
+          </fieldset>
+        </UForm>
         <template #footer>
           <UButton
             :loading="savePending"
             :disabled="profileLoading || !profileReady"
+            type="submit"
+            form="profile-form"
             label="Salvar alterações"
-            @click="saveProfile"
           />
           <UAlert
             v-if="saveStatus"
@@ -627,15 +645,11 @@ onMounted(async () => {
               class="text-xs text-muted"
             >{{ familyMembers.length }} cadastrado{{ familyMembers.length === 1 ? '' : 's' }}</span>
           </div>
-          <div
+          <SkeletonList
             v-if="familyLoading"
-            class="mt-3 text-sm text-muted"
-          >
-            <BrandLoader
-              size="sm"
-              label="Carregando familiares…"
-            />
-          </div>
+            label="Carregando familiares"
+            class="h-14"
+          />
           <div
             v-else-if="familyMembers.length"
             class="mt-3 divide-y divide-default rounded-xl border border-default"

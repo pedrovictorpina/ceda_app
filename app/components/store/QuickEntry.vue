@@ -80,13 +80,14 @@ async function addProduct() {
     } else {
       let imagePath: string | null = null
       if (photo.value) {
-        const extension = extensions[photo.value.type]
+        const file = await shrinkPhoto(photo.value)
+        const extension = extensions[file.type]
         if (!extension) throw new Error('Foto inválida')
         imagePath = `${requestId.value}/photo.${extension}`
         const storage = $supabase.storage.from('store-product-images')
         attemptedPhotoPath.value = imagePath
-        const { error } = await storage.upload(imagePath, photo.value, {
-          contentType: photo.value.type,
+        const { error } = await storage.upload(imagePath, file, {
+          contentType: file.type,
           cacheControl: '3600',
           upsert: false
         })

@@ -46,13 +46,12 @@ async function shareMessage() {
       label="Voltar para Palavra do Dia"
       class="mb-6"
     />
-    <div
+    <SkeletonList
       v-if="loading"
-      class="py-12 text-center text-muted"
-      role="status"
-    >
-      Carregando a mensagem…
-    </div>
+      :count="2"
+      label="Carregando a mensagem"
+      class="h-56"
+    />
     <UAlert
       v-else-if="errorMessage"
       color="error"
@@ -93,8 +92,8 @@ async function shareMessage() {
         />
         <UButton
           color="neutral"
-          :disabled="savedMessages.loading.value || savedMessages.saving.value"
-          :loading="savedMessages.saving.value"
+          :disabled="savedMessages.loading.value"
+          :loading-auto="false"
           :variant="savedMessages.isSaved(currentMessage.slug) ? 'soft' : 'outline'"
           :label="savedMessages.isSaved(currentMessage.slug) ? 'Remover dos salvos' : 'Salvar para depois'"
           icon="i-lucide-bookmark"

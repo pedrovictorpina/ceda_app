@@ -46,13 +46,11 @@ onMounted(load)
       title="Como participar"
       description="Confirme itens, prazos e local de entrega com a equipe. Os valores, quando informados, correspondem à última atualização publicada. Este aplicativo não recebe pagamentos."
     />
-    <p
+    <SkeletonList
       v-if="loading"
-      class="py-12 text-center text-muted"
-      role="status"
-    >
-      Carregando as campanhas…
-    </p>
+      label="Carregando as campanhas"
+      class="h-48"
+    />
     <UAlert
       v-else-if="errorMessage"
       color="error"

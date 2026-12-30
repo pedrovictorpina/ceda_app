@@ -1,4 +1,5 @@
 import { validateBirthDate } from './birthdays'
+import { phoneError } from './cellContact'
 
 export interface RegistrationInput {
   fullName: string
@@ -19,7 +20,8 @@ export function validateRegistration(input: RegistrationInput): RegistrationErro
   const errors: RegistrationErrors = {}
   if (input.fullName.trim().length < 2) errors.fullName = 'Informe seu nome completo.'
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.email.trim())) errors.email = 'Informe um e-mail válido.'
-  if (input.phone.trim() && !/^[+\d][\d\s().-]{7,19}$/.test(input.phone.trim())) errors.phone = 'Informe um telefone válido.'
+  const invalidPhone = phoneError(input.phone)
+  if (invalidPhone) errors.phone = invalidPhone
   if (input.password.length < 8 || !/[a-z]/.test(input.password) || !/[A-Z]/.test(input.password) || !/\d/.test(input.password)) {
     errors.password = 'Use ao menos 8 caracteres, com maiúscula, minúscula e número.'
   }

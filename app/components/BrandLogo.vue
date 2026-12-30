@@ -17,7 +17,7 @@ const props = withDefaults(defineProps<{
     aria-label="CEDA — página inicial"
   >
     <img
-      src="/brand/ceda-logo.png"
+      src="/brand/ceda-logo-192.webp"
       alt="Logo da CEDA"
       width="150"
       height="150"

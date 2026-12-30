@@ -127,12 +127,11 @@ async function cancelVisit() {
     </div>
     <CellsBreakNotice />
 
-    <div
+    <SkeletonList
       v-if="booting"
-      class="py-12 text-center text-muted"
-    >
-      <BrandLoader label="Carregando célula…" />
-    </div>
+      label="Carregando célula"
+      class="h-48"
+    />
 
     <template v-else-if="detail">
       <PageIntro

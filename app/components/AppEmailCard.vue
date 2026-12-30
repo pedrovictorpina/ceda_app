@@ -9,9 +9,9 @@ const status = ref('')
 
 async function save() {
   const email = form.email.trim().toLowerCase()
-  status.value = validateAuthEmail(email) || (form.password ? '' : 'Informe sua senha atual.')
   const { $supabase } = useNuxtApp()
-  if (status.value || saving.value || !$supabase) return
+  if (saving.value || !$supabase) return
+  status.value = ''
   saving.value = true
   try {
     const { changed } = await accountApi<{ changed: boolean }>('/api/account/email', { email, password: form.password })
@@ -40,12 +40,16 @@ async function save() {
     </p>
     <UForm
       :state="form"
+      :validate="state => formErrors({ email: validateAuthEmail(state.email), password: state.password ? undefined : 'Informe sua senha atual.' })"
       class="mt-4 space-y-4"
       novalidate
       @submit="save"
     >
       <div class="grid gap-4 sm:grid-cols-2">
-        <UFormField label="Novo e-mail">
+        <UFormField
+          label="Novo e-mail"
+          name="email"
+        >
           <UInput
             v-model="form.email"
             type="email"
@@ -54,7 +58,10 @@ async function save() {
             class="w-full"
           />
         </UFormField>
-        <UFormField label="Senha atual">
+        <UFormField
+          label="Senha atual"
+          name="password"
+        >
           <UInput
             v-model="form.password"
             type="password"

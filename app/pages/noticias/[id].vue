@@ -26,13 +26,11 @@ watch(() => route.params.id, load)
       label="Voltar para notícias"
       class="mb-6"
     />
-    <div
+    <SkeletonList
       v-if="loading"
-      class="py-12 text-center text-muted"
-      role="status"
-    >
-      Carregando a notícia…
-    </div>
+      label="Carregando a notícia"
+      class="h-40"
+    />
     <UAlert
       v-else-if="errorMessage"
       color="error"

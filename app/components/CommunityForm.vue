@@ -15,10 +15,6 @@ watch(open, () => {
 
 async function save() {
   const values = { name: form.name.trim(), description: form.description.trim() || null }
-  if (!values.name) {
-    errorMessage.value = 'Informe o nome do grupo.'
-    return
-  }
   saving.value = true
   errorMessage.value = ''
   try {
@@ -48,6 +44,7 @@ async function save() {
       <UForm
         id="community-form"
         :state="form"
+        :validate="state => formErrors({ name: state.name.trim() ? undefined : 'Informe o nome do grupo.' })"
         class="space-y-4"
         novalidate
         @submit="save"
@@ -59,6 +56,7 @@ async function save() {
         />
         <UFormField
           label="Nome"
+          name="name"
           required
         >
           <UInput
