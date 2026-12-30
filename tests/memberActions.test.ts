@@ -112,6 +112,36 @@ describe('saved messages account and network boundaries', () => {
   })
 })
 
+describe('ações otimistas', () => {
+  it('mostra a curtida na hora e desfaz com aviso se o envio falhar', async () => {
+    const like = deferred()
+    const { run } = setup({ post_likes: [like.promise] })
+    const feed = run(useCommunityFeed)
+    feed.posts.value = [post('a')]
+    const liking = feed.toggleLike(feed.posts.value[0]!)
+    expect(feed.likedIds.value).toEqual(['a'])
+    expect(feed.posts.value[0]?.likes[0]?.count).toBe(1)
+    like.reject(new Error('offline'))
+    await liking
+    expect(feed.likedIds.value).toEqual([])
+    expect(feed.posts.value[0]?.likes[0]?.count).toBe(0)
+    expect(feed.errorMessage.value).toContain('desfeita')
+  })
+
+  it('mostra a mensagem salva na hora e desfaz com aviso se o envio falhar', async () => {
+    const lookup = deferred()
+    const { run } = setup({ daily_messages: [lookup.promise] })
+    const saved = run(useSavedMessages)
+    await saved.load()
+    const saving = saved.toggle('a')
+    expect(saved.isSaved('a')).toBe(true)
+    lookup.reject(new Error('offline'))
+    await saving
+    expect(saved.isSaved('a')).toBe(false)
+    expect(saved.errorMessage.value).toContain('desfeita')
+  })
+})
+
 describe('community feed races and confirmed interactions', () => {
   it('does not let an old account reaction clear a new account mutation lock', async () => {
     const oldLike = deferred()

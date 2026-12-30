@@ -94,9 +94,10 @@ async function save() {
       variant="subtle"
       :description="errorMessage"
     />
-    <BrandLoader
+    <SkeletonList
       v-if="loading"
-      label="Carregando produtos…"
+      label="Carregando produtos"
+      class="h-24"
     />
     <template v-else>
       <UFormField label="Buscar produto">

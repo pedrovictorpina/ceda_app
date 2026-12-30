@@ -2,14 +2,12 @@
 import { authErrorMessage, validatePasswordChange } from '~/utils/authFlow'
 
 const form = reactive({ password: '', confirmation: '' })
-const errors = ref<{ password?: string, confirmation?: string }>({})
 const saving = ref(false)
 const status = ref('')
 
 async function save() {
   const { $supabase } = useNuxtApp()
-  errors.value = validatePasswordChange(form.password, form.confirmation)
-  if (!$supabase || saving.value || Object.keys(errors.value).length) return
+  if (!$supabase || saving.value) return
   saving.value = true
   const { error } = await $supabase.auth.updateUser({ password: form.password })
   saving.value = false
@@ -25,6 +23,7 @@ async function save() {
     </h2>
     <UForm
       :state="form"
+      :validate="state => formErrors(validatePasswordChange(state.password, state.confirmation))"
       class="mt-4 space-y-4"
       novalidate
       @submit="save"
@@ -32,7 +31,7 @@ async function save() {
       <div class="grid gap-4 sm:grid-cols-2">
         <UFormField
           label="Nova senha"
-          :error="errors.password"
+          name="password"
         >
           <UInput
             v-model="form.password"
@@ -43,7 +42,7 @@ async function save() {
         </UFormField>
         <UFormField
           label="Confirmar nova senha"
-          :error="errors.confirmation"
+          name="confirmation"
         >
           <UInput
             v-model="form.confirmation"

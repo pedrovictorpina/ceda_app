@@ -53,12 +53,11 @@ onMounted(() => loadNotifications())
       :description="errorMessage"
       :actions="[{ label: 'Tentar novamente', onClick: () => loadNotifications() }]"
     />
-    <div
+    <SkeletonList
       v-if="loading && !notifications.length"
-      class="py-10 text-center text-muted"
-    >
-      <BrandLoader label="Carregando notificações…" />
-    </div>
+      label="Carregando notificações"
+      class="h-32"
+    />
     <UCard v-else-if="!visibleNotifications.length && !errorMessage">
       <div class="py-10 text-center">
         <UIcon
@@ -123,7 +122,7 @@ onMounted(() => loadNotifications())
               color="neutral"
               variant="ghost"
               label="Marcar como lida"
-              :loading="markingId === notification.id"
+              :loading-auto="false"
               :disabled="Boolean(markingId)"
               @click="markRead(notification)"
             />

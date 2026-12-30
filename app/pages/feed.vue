@@ -250,8 +250,8 @@ watch(() => route.hash, loadFeed)
               icon="i-lucide-heart"
               :variant="feed.likedIds.value.includes(post.id) ? 'soft' : 'ghost'"
               :aria-pressed="feed.likedIds.value.includes(post.id)"
-              :loading="feed.busy.value === post.id"
-              :disabled="Boolean(feed.busy.value)"
+              :loading-auto="false"
+              :disabled="Boolean(feed.busy.value) && feed.busy.value !== post.id"
               @click="feed.toggleLike(post)"
             />
             <UButton

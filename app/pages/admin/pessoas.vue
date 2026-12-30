@@ -341,12 +341,6 @@ onMounted(loadPeople)
       icon="i-lucide-users-round"
     />
 
-    <BrandLoader
-      v-if="loading"
-      class="my-5"
-      label="Carregando pessoas…"
-    />
-
     <AppNotice
       id="pessoas"
       title="Permissões administrativas protegidas"

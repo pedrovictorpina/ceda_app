@@ -1,5 +1,6 @@
 import { randomBytes } from 'node:crypto'
 import { validateAuthEmail } from '../../../app/utils/authFlow'
+import { normalizePhone } from '../../../app/utils/cellContact'
 import { normalizeSystemRoles } from '../../../app/utils/systemRoles'
 import { useSupabaseAdmin, useSupabaseTokenVerifier } from '../../utils/supabaseAdmin'
 
@@ -15,9 +16,9 @@ export default defineEventHandler(async (event) => {
   const body = await readBody<{ fullName?: unknown, email?: unknown, phone?: unknown }>(event)
   const fullName = String(body?.fullName || '').trim()
   const email = String(body?.email || '').trim().toLowerCase()
-  const phone = String(body?.phone || '').trim().slice(0, 30) || null
-  if (fullName.length < 2 || fullName.length > 120 || validateAuthEmail(email)) {
-    throw createError({ statusCode: 400, statusMessage: 'Informe o nome completo e um e-mail válido.' })
+  const phone = normalizePhone(String(body?.phone || ''))
+  if (fullName.length < 2 || fullName.length > 120 || validateAuthEmail(email) || phone === null) {
+    throw createError({ statusCode: 400, statusMessage: 'Confira o nome completo, o e-mail e o telefone com DDD.' })
   }
 
   const admin = useSupabaseAdmin()
@@ -27,7 +28,7 @@ export default defineEventHandler(async (event) => {
     password,
     email_confirm: true,
     app_metadata: { roles: ['member'] },
-    user_metadata: { full_name: fullName, phone }
+    user_metadata: { full_name: fullName, phone: phone || null }
   })
   if (error || !data.user) {
     throw createError(error?.code === 'email_exists'
@@ -35,7 +36,7 @@ export default defineEventHandler(async (event) => {
       : { statusCode: 502, statusMessage: 'Não foi possível criar a conta. Tente novamente.' })
   }
 
-  const { error: profileError } = await admin.from('profiles').insert({ id: data.user.id, full_name: fullName, email, phone })
+  const { error: profileError } = await admin.from('profiles').insert({ id: data.user.id, full_name: fullName, email, phone: phone || null })
   if (profileError) {
     await admin.auth.admin.deleteUser(data.user.id)
     throw createError({ statusCode: 500, statusMessage: 'Não foi possível registrar o perfil. O cadastro não foi criado.' })

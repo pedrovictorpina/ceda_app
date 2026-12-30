@@ -8,7 +8,6 @@ const route = useRoute()
 const form = reactive({ email: '', password: '', rememberAccess: true })
 const pending = ref(false)
 const errorMessage = ref(route.query.motivo === 'verificar' ? 'Não foi possível verificar seu acesso. Confira sua conexão e entre novamente para continuar de onde parou.' : '')
-const errors = ref<{ email?: string, password?: string }>({})
 const confirmationSent = ref(false)
 const confirmationPending = ref(false)
 const canResendConfirmation = ref(false)
@@ -21,8 +20,7 @@ watch(() => auth.loading, (loading) => {
 }, { immediate: true })
 
 async function submit() {
-  errors.value = { email: validateAuthEmail(form.email), password: form.password ? undefined : 'Informe sua senha.' }
-  if (errors.value.email || errors.value.password || pending.value) return
+  if (pending.value) return
   pending.value = true
   errorMessage.value = ''
   scrollTo({ top: 0 })
@@ -43,8 +41,7 @@ async function checkApproval() {
 }
 
 async function resendConfirmation() {
-  errors.value = { email: validateAuthEmail(form.email) }
-  if (errors.value.email || confirmationPending.value) return
+  if (validateAuthEmail(form.email) || confirmationPending.value) return
   confirmationPending.value = true
   try {
     await auth.resendConfirmation(form.email, destination.value)
@@ -74,6 +71,7 @@ async function resendConfirmation() {
       </template>
       <UForm
         :state="form"
+        :validate="state => formErrors({ email: validateAuthEmail(state.email), password: state.password ? undefined : 'Informe sua senha.' })"
         class="space-y-4"
         novalidate
         @submit="submit"
@@ -119,7 +117,6 @@ async function resendConfirmation() {
           label="E-mail"
           required
           name="email"
-          :error="errors.email"
         >
           <UInput
             v-model="form.email"
@@ -133,7 +130,6 @@ async function resendConfirmation() {
           label="Senha"
           required
           name="password"
-          :error="errors.password"
         >
           <UInput
             v-model="form.password"

@@ -106,26 +106,29 @@ export function useCommunityFeed() {
     if (busy.value) return
     const userId = auth.profile?.id
     const version = sessionVersion
+    const wasLiked = likedIds.value.includes(post.id)
+    const showLiked = (liked: boolean) => {
+      likedIds.value = liked ? [...likedIds.value, post.id] : likedIds.value.filter(id => id !== post.id)
+      posts.value = posts.value.map(item => item.id === post.id ? { ...item, likes: [{ count: Math.max(0, (item.likes[0]?.count || 0) + (liked ? 1 : -1)) }] } : item)
+    }
     beginMutation(post.id)
     errorMessage.value = ''
+    showLiked(!wasLiked)
+    let sent = false
     try {
       const supabase = client()
-      const wasLiked = likedIds.value.includes(post.id)
       const result = wasLiked
         ? await supabase.from('post_likes').delete().eq('post_id', post.id).eq('user_id', userId!)
         : await supabase.from('post_likes').insert({ post_id: post.id, user_id: userId! })
       if (result.error && result.error.code !== '23505') throw result.error
+      sent = true
       if (!current(userId, version)) return
-      const { data, error } = await supabase.from('posts').select(postSelection).eq('id', post.id).single()
-      if (!current(userId, version)) return
-      const own = await supabase.from('post_likes').select('post_id').eq('post_id', post.id).eq('user_id', userId!).maybeSingle()
-      if (error || own.error || !data) throw new Error('refresh')
-      if (!current(userId, version)) return
-      posts.value = posts.value.map(item => item.id === post.id ? data as unknown as FeedPost : item)
-      likedIds.value = likedIds.value.filter(id => id !== post.id)
-      if (own.data) likedIds.value.push(post.id)
+      const { data } = await supabase.from('posts').select(postSelection).eq('id', post.id).single()
+      if (data && current(userId, version)) posts.value = posts.value.map(item => item.id === post.id ? data as unknown as FeedPost : item)
     } catch {
-      if (current(userId, version)) errorMessage.value = 'Não foi possível confirmar sua curtida. Atualize para conferir a situação antes de tentar novamente.'
+      if (sent || !current(userId, version)) return
+      showLiked(wasLiked)
+      errorMessage.value = 'Não foi possível enviar sua curtida, então ela foi desfeita. Confira a conexão e tente novamente.'
     } finally {
       if (version === sessionVersion) busy.value = ''
     }

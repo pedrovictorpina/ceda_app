@@ -24,6 +24,18 @@ export function formatBrazilianPhone(digits: string | null | undefined): string 
   return match ? `(${match[1]}) ${match[2]}-${match[3]}` : value
 }
 
+/** Qualquer formato brasileiro vira "(11) 99999-0000"; número de outro país precisa do "+". Vazio → ''. Inválido → null. */
+export function normalizePhone(value: string): string | null {
+  const phone = value.trim()
+  if (/^\+(?!55)/.test(phone)) return /^\+\d[\d\s().-]{7,18}$/.test(phone) ? phone : null
+  const digits = normalizeBrazilianWhatsapp(phone)
+  return digits ? formatBrazilianPhone(digits) : phone ? null : ''
+}
+
+export function phoneError(value: string): string | undefined {
+  return normalizePhone(value) === null ? 'Informe o telefone com DDD, por exemplo (11) 99999-0000.' : undefined
+}
+
 /** Remove @, espaços e prefixos de URL do Instagram. */
 export function normalizeInstagramHandle(value: string | null | undefined): string {
   return (value ?? '')

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { normalizePhone } from '../app/utils/cellContact'
 import { validateRegistration, type RegistrationInput } from '../app/utils/registration'
 
 const valid: RegistrationInput = {
@@ -35,6 +36,13 @@ describe('registration validation', () => {
   it('keeps phone optional but validates it when present', () => {
     expect(validateRegistration({ ...valid, phone: '' }).phone).toBeUndefined()
     expect(validateRegistration({ ...valid, phone: 'abc' }).phone).toBeDefined()
+  })
+
+  it('saves the same phone however it is typed and rejects incomplete numbers', () => {
+    for (const phone of ['11987654321', '(11) 98765-4321', '+55 11 98765 4321']) expect(normalizePhone(phone)).toBe('(11) 98765-4321')
+    expect(normalizePhone('+1 415 555 2671')).toBe('+1 415 555 2671')
+    expect(normalizePhone('')).toBe('')
+    expect(normalizePhone('98765-4321')).toBeNull()
   })
 
   it('keeps birth date optional but validates it when present', () => {

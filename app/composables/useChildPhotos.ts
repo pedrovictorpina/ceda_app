@@ -33,11 +33,12 @@ export function useChildPhotos() {
     return path ? signed.value[path]?.url ?? '' : ''
   }
 
-  async function uploadPhoto(childId: string, file: File): Promise<string> {
+  async function uploadPhoto(childId: string, original: File): Promise<string> {
     const { $supabase } = useNuxtApp()
     if (!$supabase) throw new Error('O serviço de dados não está configurado.')
-    const problem = validateChildPhoto(file)
+    const problem = validateChildPhoto(original)
     if (problem) throw new Error(problem)
+    const file = await shrinkPhoto(original)
     const path = childPhotoPath(childId, file.type, crypto.randomUUID())
     const { error } = await $supabase.storage.from(CHILD_PHOTO_BUCKET).upload(path, file, {
       contentType: file.type,

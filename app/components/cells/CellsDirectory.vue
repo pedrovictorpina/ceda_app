@@ -81,12 +81,11 @@ function clearFilters() {
       :description="error"
     />
 
-    <div
+    <SkeletonList
       v-if="loading"
-      class="py-12 text-center text-muted"
-    >
-      <BrandLoader label="Carregando células…" />
-    </div>
+      label="Carregando células"
+      class="h-64"
+    />
     <div
       v-else-if="!visible.length"
       class="rounded-2xl border border-dashed border-default px-4 py-12 text-center"

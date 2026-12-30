@@ -113,12 +113,6 @@ onMounted(loadAudit)
       icon="i-lucide-scroll-text"
     />
 
-    <BrandLoader
-      v-if="loading"
-      class="my-5"
-      label="Carregando auditoria…"
-    />
-
     <AppNotice
       id="auditoria"
       title="Registro de segurança"

@@ -25,6 +25,7 @@ interface EditorialContent {
 const auth = useAuthStore()
 const loading = ref(true)
 const saving = ref(false)
+const notifying = ref(false)
 const editorVisible = ref(false)
 const discardOpen = ref(false)
 const pendingRoute = ref('')
@@ -229,19 +230,17 @@ async function notifyOptedInMembers(item: EditorialContent, revision: number, us
   return { count: profiles.length, error }
 }
 
+function validate(state: typeof form) {
+  return formErrors({
+    title: state.title.trim() ? undefined : 'Informe o título.',
+    content: state.content.trim() ? undefined : 'Escreva o conteúdo.',
+    messageDate: state.messageDate ? undefined : 'Informe a data da mensagem.',
+    publishAt: state.status === 'scheduled' && !(Date.parse(state.publishAt) > Date.now()) ? 'Escolha uma data e um horário no futuro.' : undefined
+  })
+}
+
 async function saveContent() {
-  if (!auth.profile || !form.title.trim() || !form.content.trim()) {
-    errorMessage.value = 'Informe título e conteúdo antes de salvar.'
-    return
-  }
-  if (form.status === 'scheduled' && !form.publishAt) {
-    errorMessage.value = 'Defina data e horário para o agendamento.'
-    return
-  }
-  if (!form.messageDate || (form.status === 'scheduled' && (!Number.isFinite(Date.parse(form.publishAt)) || Date.parse(form.publishAt) <= Date.now()))) {
-    errorMessage.value = 'Confira a data da mensagem e escolha um horário futuro para agendar.'
-    return
-  }
+  if (!auth.profile) return
   const { $supabase } = useNuxtApp()
   if (!$supabase) return
   const userId = auth.profile.id
@@ -320,7 +319,9 @@ async function saveContent() {
 
   let notificationCount = 0
   if (form.status === 'published' && form.notifyMembers) {
+    notifying.value = true
     const notificationResult = await notifyOptedInMembers(item, revision, userId)
+    notifying.value = false
     if (!isCurrentAccount(revision, userId)) return
     if (notificationResult.error) {
       saving.value = false
@@ -351,18 +352,12 @@ useCreateFromQuery(openCreate)
   <div>
     <BrandLoadingStatus
       v-if="saving"
-      label="Salvando conteúdo…"
+      :label="notifying ? 'Avisando os membros…' : 'Salvando conteúdo…'"
     />
     <PageIntro
       title="Conteúdo e avisos"
       description="Planeje a Palavra do Dia, publique comunicados e envie avisos internos com respeito às preferências dos membros."
       icon="i-lucide-megaphone"
-    />
-
-    <BrandLoader
-      v-if="loading"
-      class="my-5"
-      label="Carregando conteúdo…"
     />
 
     <AppNotice
@@ -544,6 +539,7 @@ useCreateFromQuery(openCreate)
       <template #body>
         <UForm
           :state="form"
+          :validate="validate"
           class="grid gap-4"
           @submit="saveContent"
         >
@@ -571,6 +567,7 @@ useCreateFromQuery(openCreate)
           </div>
           <UFormField
             label="Título"
+            name="title"
             required
           >
             <UInput
@@ -580,17 +577,8 @@ useCreateFromQuery(openCreate)
             />
           </UFormField>
           <UFormField
-            label="Endereço da publicação"
-            description="Opcional. Se deixar em branco, será criado a partir do título. Depois de publicar, mantenha o endereço para preservar os links compartilhados."
-          >
-            <UInput
-              v-model="form.slug"
-              class="w-full"
-              placeholder="encontro-especial-neste-domingo"
-            />
-          </UFormField>
-          <UFormField
             label="Data exibida aos membros"
+            name="messageDate"
             description="Essa data identifica a mensagem ou notícia e determina sua ordem na lista."
             required
           >
@@ -599,6 +587,7 @@ useCreateFromQuery(openCreate)
           <UFormField
             v-if="form.status === 'scheduled'"
             label="Data e horário de publicação"
+            name="publishAt"
             required
           >
             <UInput
@@ -609,6 +598,7 @@ useCreateFromQuery(openCreate)
           </UFormField>
           <UFormField
             label="Conteúdo"
+            name="content"
             required
             hint="Use parágrafos separados por uma linha em branco."
           >
@@ -618,6 +608,27 @@ useCreateFromQuery(openCreate)
               class="w-full"
             />
           </UFormField>
+          <UCollapsible>
+            <UButton
+              color="neutral"
+              variant="ghost"
+              label="Mais opções"
+              trailing-icon="i-lucide-chevron-down"
+            />
+            <template #content>
+              <UFormField
+                class="pt-3"
+                label="Endereço da publicação"
+                description="Opcional. Se deixar em branco, será criado a partir do título. Depois de publicar, mantenha o endereço para preservar os links compartilhados."
+              >
+                <UInput
+                  v-model="form.slug"
+                  class="w-full"
+                  placeholder="encontro-especial-neste-domingo"
+                />
+              </UFormField>
+            </template>
+          </UCollapsible>
           <UCheckbox
             v-if="form.status === 'published'"
             v-model="form.notifyMembers"

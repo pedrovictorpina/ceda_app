@@ -1,14 +1,13 @@
 <script setup lang="ts">
 import type { ClassFormValue } from '~/types/children'
 import type { ManagedClass } from '~/composables/useChildrenClasses'
-import { CLASS_NOTES_MAX, formatAgeRange, hasErrors, MAX_CHILD_AGE, validateClassInput, type ClassFormErrors } from '~/utils/childAge'
+import { CLASS_NOTES_MAX, formatAgeRange, MAX_CHILD_AGE, validateClassInput } from '~/utils/childAge'
 
 const props = defineProps<{ item?: ManagedClass, saving: boolean }>()
 const open = defineModel<boolean>('open', { required: true })
 const emit = defineEmits<{ submit: [form: ClassFormValue] }>()
 
 const form = reactive<ClassFormValue>({ name: '', minAge: 3, maxAge: 5, room: '', notes: '' })
-const errors = ref<ClassFormErrors>({})
 const ageItems = Array.from({ length: MAX_CHILD_AGE + 1 }, (_, age) => ({ label: age === 1 ? '1 ano' : `${age} anos`, value: age }))
 const preview = computed(() => form.minAge <= form.maxAge ? formatAgeRange(form.minAge, form.maxAge) : '')
 
@@ -19,12 +18,10 @@ watch(open, (isOpen) => {
   form.maxAge = props.item?.max_age ?? 5
   form.room = props.item?.room ?? ''
   form.notes = props.item?.notes ?? ''
-  errors.value = {}
 }, { immediate: true })
 
 function submit() {
-  errors.value = validateClassInput(form)
-  if (!hasErrors(errors.value)) emit('submit', { ...form })
+  emit('submit', { ...form })
 }
 </script>
 
@@ -39,6 +36,7 @@ function submit() {
       <UForm
         id="class-form"
         :state="form"
+        :validate="state => formErrors({ ...validateClassInput(state) })"
         class="mx-auto w-full max-w-lg space-y-4"
         novalidate
         @submit="submit"
@@ -46,7 +44,7 @@ function submit() {
         <UFormField
           label="Nome da turma"
           required
-          :error="errors.name"
+          name="name"
         >
           <UInput
             v-model="form.name"
@@ -59,7 +57,7 @@ function submit() {
         <div class="grid grid-cols-2 gap-3">
           <UFormField
             label="De"
-            :error="errors.minAge"
+            name="minAge"
           >
             <USelect
               v-model="form.minAge"
@@ -70,7 +68,7 @@ function submit() {
           </UFormField>
           <UFormField
             label="Até"
-            :error="errors.maxAge"
+            name="maxAge"
           >
             <USelect
               v-model="form.maxAge"
@@ -88,7 +86,7 @@ function submit() {
         </p>
         <UFormField
           label="Sala (opcional)"
-          :error="errors.room"
+          name="room"
         >
           <UInput
             v-model="form.room"
@@ -100,7 +98,7 @@ function submit() {
         </UFormField>
         <UFormField
           label="Observações (opcional)"
-          :error="errors.notes"
+          name="notes"
           :hint="`${form.notes.length}/${CLASS_NOTES_MAX}`"
         >
           <UTextarea

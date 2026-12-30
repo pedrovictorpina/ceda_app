@@ -119,13 +119,11 @@ onMounted(() => {
         />
       </div>
     </div>
-    <div
+    <SkeletonList
       v-if="loading"
-      role="status"
-      class="py-12 text-center text-muted"
-    >
-      Carregando a agenda…
-    </div>
+      label="Carregando a agenda"
+      class="h-56"
+    />
     <UAlert
       v-else-if="errorMessage"
       title="Agenda indisponível"
@@ -273,15 +271,15 @@ onMounted(() => {
               />
               <UButton
                 v-else-if="Date.parse(event.starts_at) > Date.now()"
-                :loading="reminders.savingId.value === event.id"
-                :disabled="!reminders.ready.value || Boolean(reminders.savingId.value)"
+                :loading-auto="false"
+                :disabled="!reminders.ready.value || ![event.id, ''].includes(reminders.savingId.value)"
                 :variant="reminders.hasReminder(event.id) ? 'soft' : 'outline'"
                 :icon="reminders.hasReminder(event.id) ? 'i-lucide-bookmark-check' : 'i-lucide-bookmark'"
                 :label="reminders.hasReminder(event.id) ? 'Remover preferência' : 'Guardar preferência'"
                 @click="reminders.toggle(event, lead)"
               />
               <p
-                v-if="reminders.hasReminder(event.id)"
+                v-if="reminders.hasReminder(event.id) && reminders.savingId.value !== event.id"
                 class="text-xs text-muted"
                 role="status"
               >

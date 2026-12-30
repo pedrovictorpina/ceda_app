@@ -1,10 +1,22 @@
 <script setup lang="ts">
-withDefaults(defineProps<{ label?: string, show?: boolean }>(), { label: 'Preparando sua experiência…', show: true })
+const props = withDefaults(defineProps<{ label?: string, show?: boolean }>(), { label: 'Preparando sua experiência…', show: true })
+
+const slow = ref(false)
+watch(() => props.show, (show, _, onCleanup) => {
+  slow.value = false
+  if (!show || import.meta.server) return
+  const timer = setTimeout(() => {
+    slow.value = true
+  }, 10_000)
+  onCleanup(() => clearTimeout(timer))
+}, { immediate: true })
+
+const reload = () => window.location.reload()
 
 async function settle(el: Element, done: () => void) {
   const logo = el.querySelector('img')!
   const from = logo.getBoundingClientRect()
-  const target = [...document.querySelectorAll('img[src="/brand/ceda-logo.png"]')]
+  const target = [...document.querySelectorAll('img[src="/brand/ceda-logo-192.webp"]')]
     .map(image => image.getBoundingClientRect())
     .find(rect => rect.width && rect.top >= 0 && rect.bottom <= innerHeight)
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -40,8 +52,15 @@ async function settle(el: Element, done: () => void) {
         class="size-[min(68vw,20rem)] rounded-full"
       >
       <p class="text-sm font-medium text-muted">
-        {{ label }}
+        {{ slow ? 'Sua conexão está lenta. Ainda estamos tentando…' : label }}
       </p>
+      <UButton
+        v-if="slow"
+        color="neutral"
+        variant="outline"
+        label="Tentar de novo"
+        @click="reload"
+      />
     </div>
   </Transition>
 </template>

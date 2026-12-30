@@ -63,7 +63,8 @@ export default defineNuxtConfig({
     },
     workbox: {
       navigateFallback: '/',
-      globPatterns: ['**/*.{js,css,html,ico,jpg,jpeg,png,webp,svg,woff2}']
+      globPatterns: ['**/*.{js,css,html,ico,jpg,jpeg,png,webp,svg,woff2}'],
+      globIgnores: ['**/ceda-logo.png']
     },
     devOptions: { enabled: false }
   }

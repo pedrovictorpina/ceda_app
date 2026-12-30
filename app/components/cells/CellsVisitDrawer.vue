@@ -10,8 +10,7 @@ import {
   VISIT_MAX_DAYS_AHEAD,
   VISIT_MESSAGE_MAX,
   VISIT_STATUS_LABELS,
-  validateVisitForm,
-  type VisitFormErrors
+  validateVisitForm
 } from '~/utils/cellDirectory'
 import { todayInTimeZone } from '~/utils/birthdays'
 
@@ -25,8 +24,7 @@ const props = defineProps<{
 }>()
 const open = defineModel<boolean>('open', { required: true })
 
-const form = reactive<CellVisitFormValue>({ message: '', preferredDate: '', sharePhone: true })
-const errors = ref<VisitFormErrors>({})
+const form = reactive<CellVisitFormValue>({ message: '', preferredDate: '', sharePhone: false })
 const today = ref(todayInTimeZone())
 const minDate = computed(() => today.value < CELLS_RETURN_DATE ? CELLS_RETURN_DATE : today.value)
 const maxDate = computed(() => addDays(today.value, VISIT_MAX_DAYS_AHEAD))
@@ -39,15 +37,8 @@ const whatsappLink = computed(() => whatsappLeader.value?.whatsapp && props.entr
 watch(open, (isOpen) => {
   if (!isOpen) return
   today.value = todayInTimeZone()
-  Object.assign(form, { message: '', preferredDate: '', sharePhone: true })
-  errors.value = {}
+  Object.assign(form, { message: '', preferredDate: '', sharePhone: false })
 })
-
-async function send() {
-  errors.value = validateVisitForm(form, today.value, minDate.value)
-  if (Object.keys(errors.value).length) return
-  await props.submit({ ...form })
-}
 </script>
 
 <template>
@@ -108,16 +99,17 @@ async function send() {
           v-else
           id="visit-form"
           :state="form"
+          :validate="state => formErrors({ ...validateVisitForm(state, today, minDate) })"
           class="space-y-4"
           novalidate
-          @submit="send"
+          @submit="submit({ ...form })"
         >
           <p class="text-sm text-muted">
             A liderança recebe seu pedido no app e combina a visita com você. Não é preciso ser membro da igreja.
           </p>
           <UFormField
             label="Mensagem (opcional)"
-            :error="errors.message"
+            name="message"
             :hint="`${form.message.length}/${VISIT_MESSAGE_MAX}`"
           >
             <UTextarea
@@ -130,7 +122,7 @@ async function send() {
           </UFormField>
           <UFormField
             label="Data que prefere visitar (opcional)"
-            :error="errors.preferredDate"
+            name="preferredDate"
           >
             <AppDatePicker
               v-model="form.preferredDate"

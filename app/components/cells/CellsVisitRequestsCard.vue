@@ -61,12 +61,11 @@ async function addToCell(item: CellVisitRequest) {
       variant="subtle"
       :description="error"
     />
-    <div
+    <SkeletonList
       v-if="loading && !items.length"
-      class="py-6 text-center"
-    >
-      <BrandLoader label="Carregando pedidos…" />
-    </div>
+      label="Carregando pedidos"
+      class="h-24"
+    />
     <p
       v-else-if="!open.length"
       class="text-sm text-muted"

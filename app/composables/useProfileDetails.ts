@@ -1,4 +1,5 @@
 import { validateBirthDate } from '../utils/birthdays'
+import { normalizePhone, phoneError } from '../utils/cellContact'
 
 interface ProfileFields {
   name: string
@@ -77,6 +78,15 @@ export function useProfileDetails() {
     } finally { if (current === request) loading.value = false }
   }
 
+  function validate(fields: ProfileFields) {
+    return {
+      name: fields.name.trim() ? undefined : 'Informe seu nome antes de salvar.',
+      phone: phoneError(fields.phone),
+      birthDate: validateBirthDate(fields.birthDate)
+        || (fields.birthdayGreetingsOptIn && !fields.birthDate ? 'Informe sua data de nascimento para receber felicitações.' : undefined)
+    }
+  }
+
   async function save(): Promise<boolean> {
     if (saving.value) return false
     const userId = auth.profile?.id
@@ -85,10 +95,10 @@ export function useProfileDetails() {
       return false
     }
     const before = { ...form }
-    const submitted = { ...before, name: before.name.trim(), phone: before.phone.trim() }
-    const birthDateError = validateBirthDate(submitted.birthDate)
-    if (!submitted.name || birthDateError || (submitted.birthdayGreetingsOptIn && !submitted.birthDate)) {
-      status.value = !submitted.name ? 'Informe seu nome antes de salvar.' : birthDateError || 'Informe sua data de nascimento para receber felicitações.'
+    const submitted = { ...before, name: before.name.trim(), phone: normalizePhone(before.phone) ?? '' }
+    const problem = Object.values(validate(form)).find(Boolean)
+    if (problem) {
+      status.value = problem
       return false
     }
     saving.value = true
@@ -114,5 +124,5 @@ export function useProfileDetails() {
     } finally { saving.value = false }
   }
 
-  return { form, loading, ready, saving, errorMessage, status, birthdayOptInAvailable, dirty, load, save }
+  return { form, loading, ready, saving, errorMessage, status, birthdayOptInAvailable, dirty, load, validate, save }
 }

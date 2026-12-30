@@ -41,6 +41,7 @@ const historyPageSize = 20
 let historyLoadVersion = 0
 const loading = ref(true)
 const saving = ref(false)
+const savingStep = ref('')
 const feedback = ref('')
 const productForm = reactive({ name: '', description: '', salePrice: 0 })
 const productPhoto = ref<File | null>(null)
@@ -225,18 +226,21 @@ async function saveProduct(product: Product) {
   const name = editForm.name.trim()
   const salePrice = Number(editForm.salePrice)
   if (!$supabase || !canManageInventory.value || editingProductId.value !== product.id || !canSaveEdit.value) return
+  savingStep.value = 'Atualizando estoque…'
   saving.value = true
   let newImagePath: string | null = null
   if (editPhoto.value) {
-    const extension = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }[editPhoto.value.type]
+    savingStep.value = 'Enviando a foto…'
+    const photo = await shrinkPhoto(editPhoto.value)
+    const extension = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }[photo.type]
     if (!extension) {
       feedback.value = 'Escolha uma foto JPG, PNG ou WebP.'
       saving.value = false
       return
     }
     newImagePath = `${product.id}/photo-${randomId()}.${extension}`
-    const { error } = await $supabase.storage.from('store-product-images').upload(newImagePath, editPhoto.value, {
-      contentType: editPhoto.value.type,
+    const { error } = await $supabase.storage.from('store-product-images').upload(newImagePath, photo, {
+      contentType: photo.type,
       cacheControl: '3600',
       upsert: false
     })
@@ -246,6 +250,7 @@ async function saveProduct(product: Product) {
       return
     }
   }
+  savingStep.value = 'Salvando o produto…'
   const imagePath = newImagePath || (removeExistingPhoto.value ? null : product.image_path)
   const { data, error } = await $supabase.from('store_products').update({
     name,
@@ -270,6 +275,7 @@ async function saveProduct(product: Product) {
 async function setProductActive(product: Product, active: boolean) {
   const { $supabase } = useNuxtApp()
   if (!$supabase || !canManageInventory.value) return
+  savingStep.value = 'Atualizando estoque…'
   saving.value = true
   const { data, error } = await $supabase.from('store_products').update({ active }).eq('id', product.id).select('id').single()
   if (error || !data) feedback.value = active ? 'Não foi possível restaurar o produto.' : 'Não foi possível excluir o produto da loja.'
@@ -285,19 +291,22 @@ async function setProductActive(product: Product, active: boolean) {
 async function createProduct() {
   const { $supabase } = useNuxtApp()
   if (!$supabase || !auth.profile || !canManageInventory.value || !canCreateProduct.value) return
+  savingStep.value = 'Atualizando estoque…'
   saving.value = true
   const productId = randomId()
   let imagePath: string | null = null
   if (productPhoto.value) {
-    const extension = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }[productPhoto.value.type]
+    savingStep.value = 'Enviando a foto…'
+    const photo = await shrinkPhoto(productPhoto.value)
+    const extension = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }[photo.type]
     if (!extension) {
       feedback.value = 'Escolha uma foto JPG, PNG ou WebP.'
       saving.value = false
       return
     }
     imagePath = `${productId}/photo.${extension}`
-    const { error: uploadError } = await $supabase.storage.from('store-product-images').upload(imagePath, productPhoto.value, {
-      contentType: productPhoto.value.type,
+    const { error: uploadError } = await $supabase.storage.from('store-product-images').upload(imagePath, photo, {
+      contentType: photo.type,
       cacheControl: '3600',
       upsert: false
     })
@@ -307,6 +316,7 @@ async function createProduct() {
       return
     }
   }
+  savingStep.value = 'Salvando o produto…'
   const { error } = await $supabase.from('store_products').insert({
     id: productId, name: productForm.name.trim(), description: productForm.description.trim() || null,
     sale_price: productForm.salePrice, created_by: auth.profile.id,
@@ -318,6 +328,7 @@ async function createProduct() {
   } else {
     let entryFailed = false
     if (hasInitialStock.value && initialStock.quantity !== null) {
+      savingStep.value = 'Registrando a entrada…'
       const { error: batchError } = await $supabase.from('inventory_batches').insert({ product_id: productId, quantity_received: initialStock.quantity, quantity_on_hand: initialStock.quantity, unit_cost: initialStock.unitCost, expires_on: initialStock.expiresOn || null, received_by: auth.profile.id })
       entryFailed = !!batchError
     }
@@ -347,6 +358,7 @@ async function createProduct() {
 async function addBatch() {
   const { $supabase } = useNuxtApp()
   if (!$supabase || !auth.profile || !canManageInventory.value || !editingProductId.value || !Number.isFinite(batchForm.quantity) || batchForm.quantity <= 0 || (batchForm.unitCost !== null && (!Number.isFinite(batchForm.unitCost) || batchForm.unitCost > 9999999999.99))) return
+  savingStep.value = 'Atualizando estoque…'
   saving.value = true
   const { error } = await $supabase.from('inventory_batches').insert({
     product_id: editingProductId.value, quantity_received: batchForm.quantity, quantity_on_hand: batchForm.quantity,
@@ -383,7 +395,7 @@ onUnmounted(() => {
   <div>
     <BrandLoadingStatus
       v-if="saving"
-      label="Atualizando estoque…"
+      :label="savingStep"
     />
     <PageIntro
       title="Controle de estoque"
@@ -1158,9 +1170,10 @@ onUnmounted(() => {
       >
         <template #body>
           <div class="mx-auto max-w-3xl space-y-4">
-            <BrandLoader
+            <SkeletonList
               v-if="historyLoading"
-              label="Carregando entradas…"
+              label="Carregando entradas"
+              class="h-24"
             />
             <UAlert
               v-if="historyError"

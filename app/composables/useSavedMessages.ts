@@ -10,9 +10,9 @@ export function useSavedMessages() {
   const auth = useAuthStore()
   const messages = ref<SavedMessage[]>([])
   const loading = ref(true)
-  const saving = ref(false)
+  const saving = ref('')
   const errorMessage = ref('')
-  const isSaved = (slug: string) => messages.value.some(message => message.slug === slug)
+  const isSaved = (slug: string) => messages.value.some(message => message.slug === slug) !== (saving.value === slug)
   let sessionVersion = 0
   let loadVersion = 0
   const current = (userId: string, version: number) => auth.profile?.id === userId && version === sessionVersion
@@ -51,7 +51,7 @@ export function useSavedMessages() {
 
   async function toggle(slug: string) {
     if (saving.value || loading.value) return
-    saving.value = true
+    saving.value = slug
     errorMessage.value = ''
     const { $supabase } = useNuxtApp()
     const userId = auth.profile?.id
@@ -75,9 +75,9 @@ export function useSavedMessages() {
         if (current(userId, version)) messages.value = [message as SavedMessage, ...messages.value.filter(item => item.id !== message.id)]
       }
     } catch {
-      if (userId && current(userId, version)) errorMessage.value = 'Não foi possível atualizar suas mensagens salvas. Tente novamente; sua escolha ainda não foi confirmada.'
+      if (userId && current(userId, version)) errorMessage.value = 'Não foi possível atualizar suas mensagens salvas. Sua escolha foi desfeita; tente novamente.'
     } finally {
-      if (version === sessionVersion) saving.value = false
+      if (version === sessionVersion) saving.value = ''
     }
   }
 
@@ -86,7 +86,7 @@ export function useSavedMessages() {
     loadVersion++
     messages.value = []
     errorMessage.value = ''
-    saving.value = false
+    saving.value = ''
     loading.value = false
     if (userId) void load()
   }, { flush: 'sync' })

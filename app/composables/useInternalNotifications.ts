@@ -73,20 +73,25 @@ export function useInternalNotifications() {
     if (notification.read_at || markingId.value) return
     const userId = auth.profile?.id
     const requestGeneration = generation
+    const readAt = new Date().toISOString()
+    const showRead = (value: string | null) => {
+      const current = notifications.value.find(item => item.id === notification.id)
+      if (current) current.read_at = value
+    }
     markingId.value = notification.id
     errorMessage.value = ''
+    confirmedReads.set(notification.id, readAt)
+    showRead(readAt)
     try {
       const { $supabase } = useNuxtApp()
       if (!$supabase || !userId) throw new Error('session')
-      const readAt = new Date().toISOString()
       const { data, error } = await $supabase.from('notifications').update({ read_at: readAt }).eq('id', notification.id).eq('user_id', userId).select('id').single()
       if (error || data?.id !== notification.id) throw error || new Error('not-updated')
-      if (!belongsTo(userId) || requestGeneration !== generation) return
-      confirmedReads.set(notification.id, readAt)
-      const current = notifications.value.find(item => item.id === notification.id)
-      if (current) current.read_at = readAt
     } catch {
-      if (requestGeneration === generation && (!userId || belongsTo(userId))) errorMessage.value = 'Não foi possível marcar o aviso como lido. Ele continua como não lido; tente novamente.'
+      if (requestGeneration !== generation) return
+      confirmedReads.delete(notification.id)
+      showRead(null)
+      if (!userId || belongsTo(userId)) errorMessage.value = 'Não foi possível marcar o aviso como lido. Ele continua como não lido; tente novamente.'
     } finally { markingId.value = '' }
   }
 

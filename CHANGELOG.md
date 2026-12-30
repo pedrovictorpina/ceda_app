@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.11.0 — 2026-12-30
+
+- O aplicativo responde mais rápido: curtir, salvar mensagem, marcar aviso como lido e guardar preferência mudam na hora e são desfeitos, com aviso, se o envio falhar.
+- Todo botão que envia algo mostra que está trabalhando e não aceita toque repetido.
+- Os formulários avisam o erro ao lado do campo assim que a pessoa sai dele, e o telefone pode ser digitado em qualquer formato.
+- As listas mostram o formato do conteúdo enquanto carregam. As fotos são reduzidas antes do envio.
+- Ao pedir visita a uma célula, compartilhar o telefone passa a ser uma escolha da pessoa.
+
 ## 0.10.2 — 2026-12-28
 
 - Os avisos do Início ficam empilhados, com um toque para ver todos, e ocupam menos espaço no celular.

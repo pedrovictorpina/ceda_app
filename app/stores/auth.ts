@@ -3,6 +3,7 @@ import type { User } from '@supabase/supabase-js'
 import type { RegistrationInput } from '~/utils/registration'
 import { accountApi } from '../utils/accountApi'
 import { birthdayProfileFields } from '../utils/birthdays'
+import { normalizePhone } from '../utils/cellContact'
 import { authErrorMessage, authFlowLink } from '../utils/authFlow'
 import { PasswordRecoveryGate } from '../utils/passwordRecovery'
 import { normalizeSystemRoles } from '../utils/systemRoles'
@@ -158,7 +159,7 @@ export const useAuthStore = defineStore('auth', () => {
         emailRedirectTo: redirect.href,
         data: {
           full_name: input.fullName.trim(),
-          phone: input.phone.trim() || null,
+          phone: normalizePhone(input.phone) || null,
           birth_date: input.birthDate || null,
           birthday_greetings_opt_in: Boolean(input.birthDate) && input.birthdayGreetingsOptIn
         }

@@ -6,7 +6,6 @@ useSeoMeta({ title: 'Escolher nova senha' })
 const auth = useAuthStore()
 const route = useRoute()
 const form = reactive({ password: '', confirmation: '' })
-const errors = ref<{ password?: string, confirmation?: string }>({})
 const checking = ref(true)
 const ready = ref(false)
 const pending = ref(false)
@@ -35,8 +34,7 @@ onMounted(async () => {
 })
 
 async function submit() {
-  errors.value = validatePasswordChange(form.password, form.confirmation)
-  if (Object.keys(errors.value).length || !ready.value || pending.value) return
+  if (!ready.value || pending.value) return
   pending.value = true
   errorMessage.value = ''
   try {
@@ -116,6 +114,7 @@ async function continueToDestination() {
         <UForm
           v-else-if="ready"
           :state="form"
+          :validate="state => formErrors(validatePasswordChange(state.password, state.confirmation))"
           class="space-y-4"
           novalidate
           @submit="submit"
@@ -125,7 +124,6 @@ async function continueToDestination() {
             name="password"
             required
             hint="8+ caracteres, com maiúscula, minúscula e número"
-            :error="errors.password"
           >
             <UInput
               v-model="form.password"
@@ -150,7 +148,6 @@ async function continueToDestination() {
             label="Confirmar nova senha"
             name="confirmation"
             required
-            :error="errors.confirmation"
           >
             <UInput
               v-model="form.confirmation"
